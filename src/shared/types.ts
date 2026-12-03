@@ -74,7 +74,19 @@ export interface ChatMessage {
 export type BgRequest =
   | { type: "chat"; messages: ChatMessage[] } // AI se jawab likhwao
   | { type: "test" } // active provider check karo
-  | { type: "embed"; kind: EmbedKind; texts: string[] }; // fingerprint banao (jawab: EmbedResponse)
+  | { type: "embed"; kind: EmbedKind; texts: string[] } // fingerprint banao (jawab: EmbedResponse)
+  | { type: "match"; text: string; top?: number }; // Story Bank ki milti lines (jawab: MatchResponse)
+
+export interface Match {
+  id: string;
+  section: SectionId;
+  text: string;
+  score: number; // 0 se 1 ke beech; zyada = zyada milta-julta
+}
+
+export type MatchResponse =
+  | { ok: true; matches: Match[] }
+  | { ok: false; error: string };
 
 export type BgResponse =
   | { ok: true; text: string }

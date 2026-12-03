@@ -5,7 +5,16 @@
 
 import { getSettings, getStoryBank } from "../shared/storage";
 import { SECTIONS } from "../shared/types";
-import type { BgRequest, BgResponse, ChatMessage, EmbedResponse, OffscreenRequest } from "../shared/types";
+import type {
+  BgRequest,
+  BgResponse,
+  ChatMessage,
+  EmbedResponse,
+  Match,
+  MatchResponse,
+  OffscreenRequest,
+  SectionId,
+} from "../shared/types";
 import { createProvider } from "./providers";
 import { deleteVectors, getAllVectors, putVectors } from "./vectorStore";
 
@@ -68,25 +77,66 @@ async function syncOnce(): Promise<void> {
   await deleteVectors(removed);
 }
 
-// Ek waqt mein ek hi sync; beech mein naya badlav aaye to khatam hone ke baad ek baar aur
-let syncing = false;
-let again = false;
-async function syncVectors(): Promise<void> {
-  if (syncing) {
-    again = true;
-    return;
-  }
-  syncing = true;
+// ---- Matching: text -> Story Bank ki sabse milti lines ----
+async function match(req: Extract<BgRequest, { type: "match" }>): Promise<MatchResponse> {
   try {
-    do {
-      again = false;
-      await syncOnce();
-    } while (again);
+    const text = req.text.trim();
+    if (!text) return { ok: true, matches: [] };
+
+    // Pehle sync pakka karo, taaki abhi-abhi judi line bhi gine
+    await syncVectors();
+    const [res, records, bank] = await Promise.all([
+      embed({ type: "embed", kind: "query", texts: [text.slice(0, 4000)] }),
+      getAllVectors(),
+      getStoryBank(),
+    ]);
+    if (!res.ok) throw new Error(res.error);
+    const q = res.vectors[0];
+
+    // Har line ka section pata karo (dikhane ke liye)
+    const sectionOf = new Map<string, SectionId>();
+    for (const s of SECTIONS) for (const i of bank.sections[s.id]) sectionOf.set(i.id, s.id);
+
+    // Dono vectors pehle se length-1 hain, isliye seedha dot product = similarity
+    const matches: Match[] = records
+      .filter((r) => sectionOf.has(r.id))
+      .map((r) => ({
+        id: r.id,
+        section: sectionOf.get(r.id)!,
+        text: r.text,
+        score: r.vector.reduce((sum, x, k) => sum + x * q[k], 0),
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, req.top ?? 3);
+
+    return { ok: true, matches };
   } catch (e) {
-    console.warn("Fingerprint sync fail:", e);
-  } finally {
-    syncing = false;
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
+}
+
+// Ek waqt mein ek hi sync; beech mein naya badlav aaye to khatam hone ke baad ek baar aur
+// (jo chal raha hai uska promise lautao, taaki match us ke khatam hone tak ruk sake)
+let running: Promise<void> | null = null;
+let again = false;
+function syncVectors(): Promise<void> {
+  if (running) {
+    again = true;
+    return running;
+  }
+  running = (async () => {
+    try {
+      do {
+        again = false;
+        await syncOnce();
+      } while (again);
+    } catch (e) {
+      console.warn("Fingerprint sync fail:", e);
+    } finally {
+      running = null;
+    }
+  })();
+  return running;
 }
 
 // Story Bank badle to sync; install/reload aur Chrome start par bhi ek baar
@@ -117,6 +167,9 @@ chrome.runtime.onMessage.addListener((req: BgRequest, _sender, sendResponse) => 
       return true; // "Jawab thodi der mein aayega, connection khula rakho"
     case "embed":
       embed(req).then(sendResponse);
+      return true;
+    case "match":
+      match(req).then(sendResponse);
       return true;
     default:
       return false;
