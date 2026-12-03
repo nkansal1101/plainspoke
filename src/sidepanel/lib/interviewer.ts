@@ -1,5 +1,6 @@
 // Interviewer: prompt + Story Bank + chat jod kar AI se agla sawaal aur save suggestions lena
 import interviewerPrompt from "../../prompts/interviewer.md?raw";
+import { INTERVIEWER_SKILL } from "../../prompts/skills";
 import { SECTIONS } from "../../shared/types";
 import type { BgResponse, ChatMessage, InterviewTurn, SectionId, StoryBank, Suggestion } from "../../shared/types";
 import { parseJsonReply } from "./json";
@@ -23,7 +24,7 @@ function bankAsText(bank: StoryBank): string {
 
 export async function nextTurn(bank: StoryBank, turns: InterviewTurn[]): Promise<NextTurn> {
   const messages: ChatMessage[] = [
-    { role: "system", content: `${interviewerPrompt}\n\n## STORY BANK\n${bankAsText(bank)}` },
+    { role: "system", content: `${interviewerPrompt}\n\n${INTERVIEWER_SKILL}\n\n## STORY BANK\n${bankAsText(bank)}` },
   ];
 
   if (turns.length === 0) {

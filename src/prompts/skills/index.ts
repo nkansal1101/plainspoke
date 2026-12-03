@@ -9,8 +9,12 @@ import humanizerSkill from "./linkedin-humanizer/SKILL.md?raw";
 import humanizerScrub from "./linkedin-humanizer/references/scrub-rules.md?raw";
 import humanizerExamples from "./linkedin-humanizer/references/examples.md?raw";
 import humanizerVoice from "./linkedin-humanizer/references/voice-fingerprint.md?raw";
+import interviewerSkill from "./linkedin-interviewer/SKILL.md?raw";
+import interviewerQuestions from "./linkedin-interviewer/references/question-bank.md?raw";
 import voiceRules from "./shared/voice-rules.md?raw";
 import precedence from "./shared/precedence.md?raw";
+import storyBankTemplate from "./shared/story-bank.md?raw";
+import untrustedContent from "./shared/untrusted-content.md?raw";
 
 // Har file ke upar uska naam, taaki model "references/xyz.md" wale zikr ko pehchaan sake
 const file = (path: string, body: string) => `===== FILE: ${path} =====\n${body.trim()}\n`;
@@ -36,4 +40,16 @@ export const HUMANIZER_SKILL = [
   file("skills/linkedin-humanizer/references/voice-fingerprint.md", humanizerVoice),
   file("skills/linkedin-humanizer/references/examples.md", humanizerExamples),
   ...shared,
+].join("\n");
+
+export const INTERVIEWER_SKILL = [
+  file("skills/linkedin-interviewer/SKILL.md", interviewerSkill),
+  file("skills/linkedin-interviewer/references/question-bank.md", interviewerQuestions),
+  ...shared,
+].join("\n");
+
+export const CV_TO_STORY_BANK = [
+  file("references/story-bank.md", storyBankTemplate),
+  file("references/untrusted-content.md", untrustedContent),
+  file("references/voice-rules.md", voiceRules),
 ].join("\n");

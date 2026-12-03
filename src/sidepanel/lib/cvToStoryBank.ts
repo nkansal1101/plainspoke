@@ -1,4 +1,6 @@
 // CV ke text se Story Bank banana (AI se), aur purani Story Bank ke saath milana
+import cvAdapter from "../../prompts/cv-to-story-bank.md?raw";
+import { CV_TO_STORY_BANK } from "../../prompts/skills";
 import { SECTIONS } from "../../shared/types";
 import type { BgResponse, ChatMessage, SectionId, StoryBank, StoryItem } from "../../shared/types";
 import { parseJsonReply } from "./json";
@@ -8,20 +10,8 @@ export type Extracted = Record<SectionId, string[]>;
 const MAX_CV_CHARS = 30_000; // ~8-10 page. CV isse lambi ho to kaatne ki jagah saaf error.
 const MAX_ITEM_CHARS = 200;
 
-// Prompt English mein, kyunki models English instructions zyada theek follow karte hain
-const SYSTEM_PROMPT = `You extract facts from a CV into a JSON "story bank".
-
-Rules:
-- Use ONLY what the CV states explicitly. Never add, guess or embellish anything.
-- Include a number, percentage, date or company name only if it appears in the CV.
-- Each item is one short line (max ~20 words), written plainly.
-- "timeline": one line per role: title, company, dates, main responsibility.
-- "achievements": results, ideally with the CV's own numbers.
-- "projects": what was built and the person's part in it.
-- "skills": one tool or technology per item.
-- "opinions": always an empty array. A CV does not contain opinions.
-- Reply with JSON only, no other text, in exactly this shape:
-{"timeline":[],"achievements":[],"projects":[],"skills":[],"opinions":[]}`;
+// Prompt: chhota adapter + repo ki Story Bank template aur untrusted-content (as-is)
+const SYSTEM_PROMPT = `${cvAdapter}\n\n${CV_TO_STORY_BANK}`;
 
 // 1. AI se nikalwao
 export async function extractFromCv(cvText: string): Promise<Extracted> {
