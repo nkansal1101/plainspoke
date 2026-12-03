@@ -1,12 +1,14 @@
 // Side panel: upar tabs, neeche jo tab chuna wo screen
 import { useState } from "react";
+import InterviewTab from "./components/InterviewTab";
 import MeriInfoTab from "./components/MeriInfoTab";
 import SettingsTab from "./components/SettingsTab";
 
-type TabId = "info" | "settings";
+type TabId = "info" | "interview" | "settings";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "info", label: "Meri Info" },
+  { id: "interview", label: "Interview" },
   { id: "settings", label: "Settings" },
 ];
 
@@ -14,7 +16,7 @@ const TABS: { id: TabId; label: string }[] = [
 function loadTab(): TabId {
   try {
     const t = localStorage.getItem("tab");
-    return t === "settings" ? "settings" : "info";
+    return TABS.some((x) => x.id === t) ? (t as TabId) : "info";
   } catch {
     return "info";
   }
@@ -46,7 +48,9 @@ export default function App() {
           </button>
         ))}
       </nav>
-      {tab === "info" ? <MeriInfoTab /> : <SettingsTab />}
+      {tab === "info" && <MeriInfoTab />}
+      {tab === "interview" && <InterviewTab />}
+      {tab === "settings" && <SettingsTab />}
     </main>
   );
 }

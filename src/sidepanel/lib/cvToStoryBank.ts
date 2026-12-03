@@ -1,6 +1,7 @@
 // CV ke text se Story Bank banana (AI se), aur purani Story Bank ke saath milana
 import { SECTIONS } from "../../shared/types";
 import type { BgResponse, ChatMessage, SectionId, StoryBank, StoryItem } from "../../shared/types";
+import { parseJsonReply } from "./json";
 
 export type Extracted = Record<SectionId, string[]>;
 
@@ -38,22 +39,7 @@ export async function extractFromCv(cvText: string): Promise<Extracted> {
 
 // 2. AI ka jawab padho. Model galti kare to bhi crash nahi.
 function parseExtracted(raw: string): Extracted {
-  // ```json ... ``` ka lapeta hatao
-  const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-
-  let data: any;
-  try {
-    data = JSON.parse(cleaned);
-  } catch {
-    // Kabhi model JSON se pehle/baad text likh deta hai: sirf {...} wala hissa uthao
-    const match = cleaned.match(/\{[\s\S]*\}/);
-    try {
-      data = match ? JSON.parse(match[0]) : null;
-    } catch {
-      data = null;
-    }
-    if (!data) throw new Error("AI ka jawab samajh nahi aaya, dobara try karo");
-  }
+  const data = parseJsonReply(raw);
 
   const out = {} as Extracted;
   for (const s of SECTIONS) {

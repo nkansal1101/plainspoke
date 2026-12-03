@@ -47,7 +47,25 @@ export interface StoryBank {
   updatedAt: string; // ISO date
 }
 
-// ---- 3. Side panel <-> background ki baat-cheet ----
+// ---- 3. Interview (chat) ----
+export interface Suggestion {
+  section: SectionId;
+  text: string;
+  status: "pending" | "added" | "skipped"; // Jodo / Chhodo ka nateeja
+}
+
+export interface InterviewTurn {
+  role: "assistant" | "user";
+  text: string; // sawaal ya jawab
+  suggestions?: Suggestion[]; // sirf AI ki turn par
+}
+
+export interface Interview {
+  turns: InterviewTurn[];
+  summary: string; // interview khatam hone par
+}
+
+// ---- 4. Side panel <-> background ki baat-cheet ----
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
   content: string;

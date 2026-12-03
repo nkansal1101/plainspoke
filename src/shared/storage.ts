@@ -2,7 +2,7 @@
 // Data sirf is laptop ke Chrome profile mein rehta hai.
 
 import { SECTIONS } from "./types";
-import type { SectionId, Settings, StoryBank, StoryItem } from "./types";
+import type { Interview, SectionId, Settings, StoryBank, StoryItem } from "./types";
 
 function defaultSettings(): Settings {
   const empty = { apiKey: "", model: "", url: "" };
@@ -53,4 +53,20 @@ export async function saveStoryBank(bank: StoryBank): Promise<StoryBank> {
   const updated = { ...bank, updatedAt: new Date().toISOString() };
   await chrome.storage.local.set({ storyBank: updated });
   return updated;
+}
+
+// ---- Interview (chat) ----
+
+export async function getInterview(): Promise<Interview> {
+  const { interview } = await chrome.storage.local.get("interview");
+  return (interview as Interview) ?? { turns: [], summary: "" };
+}
+
+export async function saveInterview(iv: Interview): Promise<void> {
+  await chrome.storage.local.set({ interview: iv });
+}
+
+// Naya interview shuru (Story Bank par koi asar nahi)
+export async function resetInterview(): Promise<void> {
+  await chrome.storage.local.remove("interview");
 }
