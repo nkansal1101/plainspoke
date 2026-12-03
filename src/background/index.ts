@@ -3,9 +3,11 @@
 // ye AI call karke jawab lautata hai. API key kabhi LinkedIn page tak nahi jaati.
 // Embedding (fingerprint) ka kaam offscreen page karta hai; ye bas message aage bhejta hai.
 
-import { getSettings } from "../shared/storage";
+import { getSettings, getStoryBank } from "../shared/storage";
+import { SECTIONS } from "../shared/types";
 import type { BgRequest, BgResponse, ChatMessage, EmbedResponse, OffscreenRequest } from "../shared/types";
 import { createProvider } from "./providers";
+import { deleteVectors, getAllVectors, putVectors } from "./vectorStore";
 
 // Toolbar icon click karne par side panel khule
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
@@ -46,6 +48,53 @@ async function embed(req: Extract<BgRequest, { type: "embed" }>): Promise<EmbedR
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
 }
+
+// ---- Story Bank -> fingerprints (IndexedDB) ----
+// Sirf naya/badla text embed karo, hatai gayi lines ke fingerprint mitao, baaki chhod do
+async function syncOnce(): Promise<void> {
+  const bank = await getStoryBank();
+  const items = SECTIONS.flatMap((s) => bank.sections[s.id]);
+  const saved = new Map((await getAllVectors()).map((r) => [r.id, r.text]));
+
+  const toEmbed = items.filter((i) => saved.get(i.id) !== i.text);
+  const liveIds = new Set(items.map((i) => i.id));
+  const removed = [...saved.keys()].filter((id) => !liveIds.has(id));
+
+  if (toEmbed.length) {
+    const res = await embed({ type: "embed", kind: "passage", texts: toEmbed.map((i) => i.text) });
+    if (!res.ok) throw new Error(res.error);
+    await putVectors(toEmbed.map((i, n) => ({ id: i.id, text: i.text, vector: res.vectors[n] })));
+  }
+  await deleteVectors(removed);
+}
+
+// Ek waqt mein ek hi sync; beech mein naya badlav aaye to khatam hone ke baad ek baar aur
+let syncing = false;
+let again = false;
+async function syncVectors(): Promise<void> {
+  if (syncing) {
+    again = true;
+    return;
+  }
+  syncing = true;
+  try {
+    do {
+      again = false;
+      await syncOnce();
+    } while (again);
+  } catch (e) {
+    console.warn("Fingerprint sync fail:", e);
+  } finally {
+    syncing = false;
+  }
+}
+
+// Story Bank badle to sync; install/reload aur Chrome start par bhi ek baar
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.storyBank) syncVectors();
+});
+chrome.runtime.onInstalled.addListener(() => syncVectors());
+chrome.runtime.onStartup.addListener(() => syncVectors());
 
 async function chat(req: Extract<BgRequest, { type: "chat" | "test" }>): Promise<BgResponse> {
   try {
