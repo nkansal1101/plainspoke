@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "LinkedIn Assistant",
+  "version": "0.1.0",
+  "description": "Profile, comments, replies aur posts ke liye drafts. Kuch bhi khud post nahi karta.",
+  "action": { "default_title": "LinkedIn Assistant kholo" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "sidePanel"],
+  "host_permissions": [
+    "https://router.hostinger.com/*",
+    "https://api.portkey.ai/*"
+  ],
+  "optional_host_permissions": ["https://*/*", "http://*/*"]
+}
