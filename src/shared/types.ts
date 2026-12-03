@@ -73,8 +73,26 @@ export interface ChatMessage {
 
 export type BgRequest =
   | { type: "chat"; messages: ChatMessage[] } // AI se jawab likhwao
-  | { type: "test" }; // active provider check karo
+  | { type: "test" } // active provider check karo
+  | { type: "embed"; kind: EmbedKind; texts: string[] }; // fingerprint banao (jawab: EmbedResponse)
 
 export type BgResponse =
   | { ok: true; text: string }
   | { ok: false; error: string };
+
+// ---- Embedding (offscreen page) ----
+// query = post/comment jiske liye matching dhoondhni hai, passage = Story Bank ki line
+export type EmbedKind = "query" | "passage";
+
+// Background -> offscreen page
+export type OffscreenRequest = { target: "offscreen"; type: "embed"; kind: EmbedKind; texts: string[] };
+
+export type EmbedResponse =
+  | { ok: true; vectors: number[][] }
+  | { ok: false; error: string };
+
+// Offscreen page -> sab (side panel status dikha sake)
+export type ModelStatus =
+  | { type: "model-status"; state: "loading"; percent: number }
+  | { type: "model-status"; state: "ready" }
+  | { type: "model-status"; state: "error"; error: string };
