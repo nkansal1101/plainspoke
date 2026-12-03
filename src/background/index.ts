@@ -13,6 +13,7 @@ import type {
   Match,
   MatchResponse,
   OffscreenRequest,
+  ProfileCapture,
   SectionId,
 } from "../shared/types";
 import { createProvider } from "./providers";
@@ -158,9 +159,59 @@ async function chat(req: Extract<BgRequest, { type: "chat" | "test" }>): Promise
   }
 }
 
-chrome.runtime.onMessage.addListener((req: BgRequest, _sender, sendResponse) => {
+// ---- Side panel kis window mein khula hai (💡 ko toggle banane ke liye) ----
+// Background so jaaye to memory khaali ho jaati hai, isliye session storage mein bhi rakhte hain.
+const panelOpenIn = new Set<number>();
+chrome.storage.session.get("panelWindows").then((r) => {
+  for (const id of (r.panelWindows as number[] | undefined) ?? []) panelOpenIn.add(id);
+});
+const savePanelWindows = () => chrome.storage.session.set({ panelWindows: [...panelOpenIn] });
+chrome.sidePanel.onOpened.addListener(({ windowId }) => {
+  panelOpenIn.add(windowId);
+  savePanelWindows();
+});
+chrome.sidePanel.onClosed.addListener(({ windowId }) => {
+  panelOpenIn.delete(windowId);
+  savePanelWindows();
+});
+
+// ---- 💡 profile: panel band ho to kholo ("Profile" tab, "padh raha hoon"); khula ho to band karo ----
+// session storage = sirf browser band hone tak, disk par permanent nahi.
+function profileOpen(req: Extract<BgRequest, { type: "profile-open" }>, windowId?: number): BgResponse {
+  if (windowId === undefined) return { ok: false, error: "Tab nahi mila" };
+
+  if (panelOpenIn.has(windowId)) {
+    // close() naye Chrome (141+) mein hai; purane mein panel ke X se band karna padega
+    if (typeof chrome.sidePanel.close !== "function") {
+      return { ok: false, error: "Is Chrome mein band karne ke liye panel ka X dabao" };
+    }
+    chrome.sidePanel.close({ windowId }).catch(() => {});
+    return { ok: true, text: "closed" };
+  }
+
+  // sidePanel.open ko click ke turant baad (bina await) bulana zaroori hai, warna Chrome mana kar deta hai
+  chrome.sidePanel.open({ windowId }).catch(() => {});
+  const capture: ProfileCapture = { url: req.url, text: "", at: Date.now() }; // khaali text = "padh raha hoon"
+  chrome.storage.session.set({ profileCapture: capture, panelTab: "profile" });
+  return { ok: true, text: "opened" };
+}
+
+// Page padh liya: asli text rakho (Profile tab apne aap update hota hai)
+function profileCapture(req: Extract<BgRequest, { type: "profile-capture" }>): BgResponse {
+  const capture: ProfileCapture = { url: req.url, text: req.text, error: req.error || undefined, at: Date.now() };
+  chrome.storage.session.set({ profileCapture: capture });
+  return { ok: true, text: "" };
+}
+
+chrome.runtime.onMessage.addListener((req: BgRequest, sender, sendResponse) => {
   // Sirf apne messages; offscreen ke liye ya status wale messages chhod do
   switch (req?.type) {
+    case "profile-open":
+      sendResponse(profileOpen(req, sender.tab?.windowId));
+      return false;
+    case "profile-capture":
+      sendResponse(profileCapture(req));
+      return false;
     case "chat":
     case "test":
       chat(req).then(sendResponse);

@@ -1,7 +1,7 @@
 // Humanizer code checker (AI nahi, sirf code: free aur turant).
 // Draft aane ke baad: chhoti cheezein apne aap theek, baaki "issues" mein report.
 // needsRewrite = true ho to AI se ek baar rewrite karwana chahiye.
-// Niyam linkedin-humanizer V3 (strict tier) se liye: src/prompts/humanizer.md dekho.
+// Niyam linkedin-humanizer V3 (strict tier) se liye: src/prompts/skills/linkedin-humanizer dekho.
 
 export type DraftKind = "comment" | "reply" | "post" | "profile";
 
@@ -22,6 +22,11 @@ const VOCAB = [
   "journey", "paradigm", "fundamentally", "essentially", "ultimately", "arguably", "undoubtedly",
   "quietly", "compound(s|ing)?", "load-bearing", "game-changer", "deep dive", "move the needle",
   "testament to", "at the end of the day", "in today's fast-paced world",
+  // profile/corporate fluff (bot jaisa lagta hai)
+  "cutting-edge", "state-of-the-art", "solutions?", "enhanc(e|es|ed|ing)", "boost(s|ed|ing)?",
+  "decision-making", "enormous(ly)?", "maximiz(e|es|ed|ing)", "at scale", "passionate",
+  "results-oriented", "seasoned", "expert in", "specialist", "drive (operational )?efficiency",
+  "operational efficiency",
 ].map((w) => new RegExp(`\\b${w}\\b`, "gi"));
 
 // Ek bhi mile to rewrite (ye akele hi AI jaise lagte hain aur reach girate hain)
@@ -95,13 +100,4 @@ export function humanize(input: string, kind: DraftKind = "comment"): HumanizeRe
   if (!text) issues.push("Saaf karne ke baad kuch nahi bacha");
 
   return { text, issues, fixes, needsRewrite: issues.length > 0 };
-}
-
-// AI rewrite ke liye chhota instruction (Step 6 mein use hoga)
-export function rewriteInstruction(issues: string[]): string {
-  return (
-    "Rewrite this text to remove these AI tells, changing nothing else (same facts, same meaning, same length):\n" +
-    issues.map((i) => `- ${i}`).join("\n") +
-    "\nReturn only the rewritten text."
-  );
 }

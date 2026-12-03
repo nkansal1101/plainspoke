@@ -30,7 +30,7 @@ function copyOrtFiles(): Plugin {
 }
 
 // Side panel (React), background service worker aur offscreen page (model) ek saath build hote hain.
-// Content script (LinkedIn page wala) Step 5 mein alag setting se banega,
+// Content script (LinkedIn page wala) alag setting se banta hai: vite.content.config.ts,
 // kyunki Chrome mein wo ek hi file honi chahiye (imports nahi chalte).
 export default defineConfig({
   plugins: [react(), copyOrtFiles()],

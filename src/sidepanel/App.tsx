@@ -1,14 +1,16 @@
 // Side panel: upar tabs, neeche jo tab chuna wo screen
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import InterviewTab from "./components/InterviewTab";
 import MeriInfoTab from "./components/MeriInfoTab";
+import ProfileTab from "./components/ProfileTab";
 import SettingsTab from "./components/SettingsTab";
 
-type TabId = "info" | "interview" | "settings";
+type TabId = "info" | "interview" | "profile" | "settings";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "info", label: "Meri Info" },
   { id: "interview", label: "Interview" },
+  { id: "profile", label: "Profile" },
   { id: "settings", label: "Settings" },
 ];
 
@@ -34,6 +36,23 @@ export default function App() {
     }
   }
 
+  // LinkedIn par 💡 dabe to background "panelTab" rakhta hai: us tab par jao, phir flag mita do.
+  // (panel abhi khula ho ya pehle se khula ho, dono mein kaam kare)
+  useEffect(() => {
+    const go = (t: unknown) => {
+      if (TABS.some((x) => x.id === t)) {
+        choose(t as TabId);
+        chrome.storage.session.remove("panelTab");
+      }
+    };
+    chrome.storage.session.get("panelTab").then((r) => go(r.panelTab));
+    const onChange = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area === "session" && changes.panelTab?.newValue) go(changes.panelTab.newValue);
+    };
+    chrome.storage.onChanged.addListener(onChange);
+    return () => chrome.storage.onChanged.removeListener(onChange);
+  }, []);
+
   return (
     <main>
       <h1>LinkedIn Assistant</h1>
@@ -50,6 +69,7 @@ export default function App() {
       </nav>
       {tab === "info" && <MeriInfoTab />}
       {tab === "interview" && <InterviewTab />}
+      {tab === "profile" && <ProfileTab />}
       {tab === "settings" && <SettingsTab />}
     </main>
   );

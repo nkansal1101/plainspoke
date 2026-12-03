@@ -32,7 +32,8 @@ function numbersIn(text: string): string[] {
 // Sentence ke beech wale bade-akshar shabd (pehla shabd chhod do, wo to hamesha bada hota hai)
 function namesIn(text: string): string[] {
   const out: string[] = [];
-  for (const sentence of text.split(/(?<=[.!?])\s+|\n+/)) {
+  // Naya hissa: sentence ke baad, nayi line, headline ka "|" aur ":" ke baad (wahan pehla shabd bada hota hai)
+  for (const sentence of text.split(/(?<=[.!?:])\s+|\s*\|\s*|\n+/)) {
     const words = sentence.split(/\s+/);
     words.forEach((raw, i) => {
       const w = raw.replace(/^[^\w]+|[^\w'+.#-]+$/g, "").replace(/'s$/, "");

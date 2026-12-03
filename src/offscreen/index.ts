@@ -22,15 +22,6 @@ onnxWasm.wasmPaths = {
 };
 env.allowLocalModels = false; // model sirf Hugging Face se (pehli baar), phir browser cache se
 
-// Pehle galti se normal q4 file (~197 MB) download hui thi jo chalti nahi; cache se hata do
-const OLD_FILES = ["onnx/model_q4.onnx", "onnx/model_q4.onnx_data"].map(
-  (f) => `https://huggingface.co/${MODEL_ID}/resolve/main/${f}`,
-);
-caches
-  .open("transformers-cache")
-  .then((c) => Promise.all(OLD_FILES.map((url) => c.delete(url))))
-  .catch(() => {});
-
 function sendStatus(status: ModelStatus) {
   // Koi sun na raha ho (side panel band) to error aata hai; use chhod do
   chrome.runtime.sendMessage(status).catch(() => {});

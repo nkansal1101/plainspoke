@@ -75,7 +75,17 @@ export type BgRequest =
   | { type: "chat"; messages: ChatMessage[] } // AI se jawab likhwao
   | { type: "test" } // active provider check karo
   | { type: "embed"; kind: EmbedKind; texts: string[] } // fingerprint banao (jawab: EmbedResponse)
-  | { type: "match"; text: string; top?: number }; // Story Bank ki milti lines (jawab: MatchResponse)
+  | { type: "match"; text: string; top?: number } // Story Bank ki milti lines (jawab: MatchResponse)
+  | { type: "profile-open"; url: string } // 💡 dabaya: panel kholo/band karo (jawab text: "opened" | "closed")
+  | { type: "profile-capture"; url: string; text: string; error: string }; // page padh liya (scroll ke baad)
+
+// Content script se aaya profile (side panel padhta hai)
+export interface ProfileCapture {
+  url: string;
+  text: string; // khaali = abhi padh rahe hain
+  error?: string; // padhne mein dikkat
+  at: number; // kab padha (ms)
+}
 
 export interface Match {
   id: string;
