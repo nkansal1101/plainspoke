@@ -1,0 +1,107 @@
+// Humanizer code checker (AI nahi, sirf code: free aur turant).
+// Draft aane ke baad: chhoti cheezein apne aap theek, baaki "issues" mein report.
+// needsRewrite = true ho to AI se ek baar rewrite karwana chahiye.
+// Niyam linkedin-humanizer V3 (strict tier) se liye: src/prompts/humanizer.md dekho.
+
+export type DraftKind = "comment" | "reply" | "post" | "profile";
+
+export interface HumanizeResult {
+  text: string; // auto-fix ke baad ka text
+  issues: string[]; // jo code theek nahi kar sakta (AI rewrite ke liye)
+  fixes: string[]; // jo code ne khud theek kiya
+  needsRewrite: boolean;
+}
+
+// Ye shabd ek paragraph mein 3+ ho to AI jaisa lagta hai (1-2 normal English hai)
+const VOCAB = [
+  "significant(ly)?", "crucial(ly)?", "notably", "particularly", "comprehensive", "insights?",
+  "robust", "leverag(e|es|ed|ing)", "foster(s|ed|ing)?", "landscape", "nuanced", "multifaceted",
+  "holistic", "streamlin(e|es|ed|ing)", "elevat(e|es|ed|ing)", "empower(s|ed|ing)?",
+  "utiliz(e|es|ed|ing)", "facilitat(e|es|ed|ing)", "harness(es|ed|ing)?", "unlock(s|ed|ing)?",
+  "navigat(e|es|ed|ing)", "seamless(ly)?", "ecosystem", "delv(e|es|ing)", "tapestry", "realm",
+  "journey", "paradigm", "fundamentally", "essentially", "ultimately", "arguably", "undoubtedly",
+  "quietly", "compound(s|ing)?", "load-bearing", "game-changer", "deep dive", "move the needle",
+  "testament to", "at the end of the day", "in today's fast-paced world",
+].map((w) => new RegExp(`\\b${w}\\b`, "gi"));
+
+// Ek bhi mile to rewrite (ye akele hi AI jaise lagte hain aur reach girate hain)
+const ALWAYS: [RegExp, string][] = [
+  [/(^|\n)\s*the (result|outcome|answer|lesson|catch|kicker|truth)\?/i, '"The result?" jaisa reveal'],
+  [/(^|\n)\s*here'?s (what|how|why|the thing)\b/i, '"Here\'s what/how..." reveal'],
+  [/(^|\n)\s*(plot twist|spoiler|the twist)\s*[:?]/i, '"Plot twist:" reveal'],
+  [/\bit'?s not (just |about )?[^,.!?\n]{1,40}, it'?s\b/i, '"It\'s not X, it\'s Y"'],
+  [/\b\w+ isn'?t [^,.!?\n]{1,40}, it'?s\b/i, '"X isn\'t Y, it\'s Z"'],
+  [/\bnot [^,.!?\n]{1,40}, but\b/i, '"Not X, but Y"'],
+  [/\bthis isn'?t [^.!?\n]{1,40}\. this is\b/i, '"This isn\'t X. This is Y."'],
+  [/(^|[.!?]\s+)stop [^,.!?\n]{1,40}[,.] start\b/i, '"Stop X, start Y"'],
+  [/\bno \w+[,.] no \w+[,.] (just|only) \w+/i, '"No X. No Y. Just Z."'],
+  [/(^|[.!?]\s+|\n\s*)\w+\.\s+\w+\.\s+\w+\.(\s|$)/, '"Short. Punchy. Done." staccato'],
+  [/\b(why|how)\? because\b/i, '"Why? Because..." Q&A'],
+  [/\b(let me be honest|i'?ll be (honest|real)|honestly\?|real talk|unpopular opinion:|i'?ll say the quiet part)/i, "sincerity announcement"],
+  [/\b(i might be wrong,? but|perhaps|it seems)\b/i, "bina maange hedge"],
+];
+
+// Shuru mein ye ho to bas hata do (khaali tareef)
+const EMPTY_OPENERS = /^\s*(this\.|100%[.!]?|couldn'?t agree more[.!]?|great (post|insight|point)s?[.!]*|love this[.!]*|so true[.!]*)\s*/i;
+// Aakhir mein ye ho to bas hata do (bekaar sawaal)
+const DEAD_CLOSERS = /\s*(what do you think\??|thoughts\??|agree\??|tag someone who needs (this|to see this)[.!]?)\s*$/i;
+
+export function humanize(input: string, kind: DraftKind = "comment"): HumanizeResult {
+  const fixes: string[] = [];
+  const issues: string[] = [];
+  let text = input.trim();
+
+  const fix = (re: RegExp, to: string, label: string) => {
+    const next = text.replace(re, to);
+    if (next !== text) {
+      fixes.push(label);
+      text = next;
+    }
+  };
+
+  // ---- Auto-fix (matlab nahi badalta) ----
+  fix(/[“”]/g, '"', "curly quotes seedhe kiye");
+  fix(/[‘’]/g, "'", "curly apostrophe seedhe kiye");
+  fix(/\s*--\s*/g, ", ", '"--" ko comma kiya');
+  fix(/\s+–\s+/g, ", ", "en dash (–) ko comma kiya"); // 7–9 jaise range nahi chhede (wahan spaces nahi)
+  fix(EMPTY_OPENERS, "", "khaali shuruaat hatai");
+  fix(DEAD_CLOSERS, "", "bekaar aakhri sawaal hataya");
+  if (kind === "comment" || kind === "reply") fix(/(^|\s)#\w+/g, "", "hashtags hataye");
+
+  // Em dash: ~1 per 100 words (kam se kam 1, zyada se zyada 2). Pehle wale rakho, baaki comma.
+  const words = text.split(/\s+/).filter(Boolean).length;
+  const cap = Math.max(1, Math.min(2, Math.round(words / 100)));
+  let seen = 0;
+  const dashFixed = text.replace(/\s*—\s*/g, (m) => (++seen <= cap ? m : ", "));
+  if (dashFixed !== text) {
+    fixes.push(`em dash ${seen - cap} zyada the, comma kiye`);
+    text = dashFixed;
+  }
+
+  text = text.replace(/[ \t]{2,}/g, " ").replace(/ +([,.!?])/g, "$1").trim();
+  // Shuruaat hatane ke baad pehla akshar bada karo
+  text = text.charAt(0).toUpperCase() + text.slice(1);
+
+  // ---- Detect (AI rewrite ke liye) ----
+  for (const [re, label] of ALWAYS) if (re.test(text)) issues.push(label);
+
+  text.split(/\n\s*\n/).forEach((para, i) => {
+    const hits = VOCAB.flatMap((re) => para.match(re) ?? []);
+    if (hits.length >= 3) {
+      issues.push(`Paragraph ${i + 1} mein AI shabd zyada: ${hits.map((h) => h.toLowerCase()).join(", ")}`);
+    }
+  });
+
+  if (!text) issues.push("Saaf karne ke baad kuch nahi bacha");
+
+  return { text, issues, fixes, needsRewrite: issues.length > 0 };
+}
+
+// AI rewrite ke liye chhota instruction (Step 6 mein use hoga)
+export function rewriteInstruction(issues: string[]): string {
+  return (
+    "Rewrite this text to remove these AI tells, changing nothing else (same facts, same meaning, same length):\n" +
+    issues.map((i) => `- ${i}`).join("\n") +
+    "\nReturn only the rewritten text."
+  );
+}
