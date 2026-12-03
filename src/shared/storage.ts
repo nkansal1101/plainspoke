@@ -1,7 +1,8 @@
 // chrome.storage.local ke upar do chhote functions.
 // Data sirf is laptop ke Chrome profile mein rehta hai.
 
-import type { Settings } from "./types";
+import { SECTIONS } from "./types";
+import type { SectionId, Settings, StoryBank, StoryItem } from "./types";
 
 function defaultSettings(): Settings {
   const empty = { apiKey: "", model: "", url: "" };
@@ -29,4 +30,27 @@ export async function getSettings(): Promise<Settings> {
 
 export async function saveSettings(s: Settings): Promise<void> {
   await chrome.storage.local.set({ settings: s });
+}
+
+// ---- Story Bank ----
+
+export function emptyStoryBank(): StoryBank {
+  const sections = {} as Record<SectionId, StoryItem[]>;
+  for (const s of SECTIONS) sections[s.id] = [];
+  return { sections, cvName: "", cvText: "", updatedAt: "" };
+}
+
+export async function getStoryBank(): Promise<StoryBank> {
+  const { storyBank } = await chrome.storage.local.get("storyBank");
+  const empty = emptyStoryBank();
+  if (!storyBank) return empty;
+  const saved = storyBank as StoryBank;
+  // Naya section judne par bhi purana data na toote
+  return { ...empty, ...saved, sections: { ...empty.sections, ...saved.sections } };
+}
+
+export async function saveStoryBank(bank: StoryBank): Promise<StoryBank> {
+  const updated = { ...bank, updatedAt: new Date().toISOString() };
+  await chrome.storage.local.set({ storyBank: updated });
+  return updated;
 }

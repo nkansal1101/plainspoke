@@ -61,6 +61,30 @@ input, select {
   font-weight: 400;
 }
 
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.tabs .tab-btn {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 8px 12px;
+}
+.tabs .tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
 .row { display: flex; gap: 8px; }
 .row input { flex: 1; }
 
@@ -82,6 +106,51 @@ button.ghost { border-color: var(--border); font-weight: 400; }
 button:disabled { opacity: 0.5; cursor: default; }
 
 .muted { color: var(--muted); font-weight: 400; }
+
+/* ---- Meri Info ---- */
+.cv-box { align-items: center; justify-content: space-between; }
+.cv-name { min-width: 0; word-break: break-word; }
+.preview {
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.preview ul { margin: 6px 0 10px; padding-left: 4px; list-style: none; }
+
+/* ---- Story Bank ---- */
+.bank { display: flex; flex-direction: column; gap: 8px; }
+.bank details {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.bank summary { font-weight: 600; cursor: pointer; }
+.bank .hint { margin: 6px 0; font-size: 12px; }
+.items { list-style: none; margin: 0 0 8px; padding: 0; }
+.item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.item .text, .item input { flex: 1; min-width: 0; word-break: break-word; }
+.tag {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tag.manual { color: var(--ok); border-color: var(--ok); }
+.tag.interview { color: var(--accent); border-color: var(--accent); }
+button.icon {
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  font-size: 13px;
+}
 
 .status { margin: 0; word-break: break-word; }
 .status.ok { color: var(--ok); }
