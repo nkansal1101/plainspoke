@@ -3,6 +3,8 @@
 // ye AI call karke jawab lautata hai. API key kabhi LinkedIn page tak nahi jaati.
 // Embedding (fingerprint) ka kaam offscreen page karta hai; ye bas message aage bhejta hai.
 
+import feedFilterPrompt from "../prompts/feed-filter.md?raw";
+import { parseJsonReply } from "../shared/json";
 import { getSettings, getStoryBank } from "../shared/storage";
 import { SECTIONS } from "../shared/types";
 import type {
@@ -13,7 +15,9 @@ import type {
   Match,
   MatchResponse,
   OffscreenRequest,
+  CommentCapture,
   ProfileCapture,
+  RelevanceResponse,
   SectionId,
 } from "../shared/types";
 import { createProvider } from "./providers";
@@ -99,8 +103,9 @@ async function match(req: Extract<BgRequest, { type: "match" }>): Promise<MatchR
     for (const s of SECTIONS) for (const i of bank.sections[s.id]) sectionOf.set(i.id, s.id);
 
     // Dono vectors pehle se length-1 hain, isliye seedha dot product = similarity
+    const only = req.sections?.length ? new Set(req.sections) : null;
     const matches: Match[] = records
-      .filter((r) => sectionOf.has(r.id))
+      .filter((r) => sectionOf.has(r.id) && (!only || only.has(sectionOf.get(r.id)!)))
       .map((r) => ({
         id: r.id,
         section: sectionOf.get(r.id)!,
@@ -111,6 +116,30 @@ async function match(req: Extract<BgRequest, { type: "match" }>): Promise<MatchR
       .slice(0, req.top ?? 3);
 
     return { ok: true, matches };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+// ---- Feed chhanni 2: AI se "is post par comment banta hai?" (5-5 posts ek call mein) ----
+async function relevance(req: Extract<BgRequest, { type: "relevance" }>): Promise<RelevanceResponse> {
+  try {
+    if (!req.posts.length) return { ok: true, verdicts: [] };
+    const [settings, bank] = await Promise.all([getSettings(), getStoryBank()]);
+    const bankText = SECTIONS.flatMap((s) => bank.sections[s.id].map((i) => `- [${s.id}] ${i.text}`)).join("\n");
+    const system = `${feedFilterPrompt}\n\n## STORY BANK\n${bankText}`;
+    const posts = req.posts.map((p) => ({ id: p.id, author: p.author, text: p.text.slice(0, 1500) }));
+    const raw = await createProvider(settings).chat([
+      { role: "system", content: system },
+      { role: "user", content: `POSTS:\n${JSON.stringify(posts)}` },
+    ]);
+    const data = parseJsonReply(raw);
+    const verdicts = (Array.isArray(data?.verdicts) ? data.verdicts : []).map((v: any) => ({
+      id: String(v?.id ?? ""),
+      comment: v?.comment === true,
+      why: typeof v?.why === "string" ? v.why.trim() : "",
+    }));
+    return { ok: true, verdicts };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
@@ -203,11 +232,23 @@ function profileCapture(req: Extract<BgRequest, { type: "profile-capture" }>): B
   return { ok: true, text: "" };
 }
 
+// ---- ✨ feed post: panel kholo (khula ho to khula rehne do), post rakho, "Comment" tab ----
+function commentOpen(req: Extract<BgRequest, { type: "comment-open" }>, tabId?: number, windowId?: number): BgResponse {
+  if (windowId === undefined) return { ok: false, error: "Tab nahi mila" };
+  chrome.sidePanel.open({ windowId }).catch(() => {}); // click ke turant baad, bina await
+  const capture: CommentCapture = { url: req.url, postId: req.postId, author: req.author, text: req.text, tabId, at: Date.now() };
+  chrome.storage.session.set({ commentCapture: capture, panelTab: "comment" });
+  return { ok: true, text: "opened" };
+}
+
 chrome.runtime.onMessage.addListener((req: BgRequest, sender, sendResponse) => {
   // Sirf apne messages; offscreen ke liye ya status wale messages chhod do
   switch (req?.type) {
     case "profile-open":
       sendResponse(profileOpen(req, sender.tab?.windowId));
+      return false;
+    case "comment-open":
+      sendResponse(commentOpen(req, sender.tab?.id, sender.tab?.windowId));
       return false;
     case "profile-capture":
       sendResponse(profileCapture(req));
@@ -221,6 +262,9 @@ chrome.runtime.onMessage.addListener((req: BgRequest, sender, sendResponse) => {
       return true;
     case "match":
       match(req).then(sendResponse);
+      return true;
+    case "relevance":
+      relevance(req).then(sendResponse);
       return true;
     default:
       return false;

@@ -3,7 +3,7 @@ import cvAdapter from "../../prompts/cv-to-story-bank.md?raw";
 import { CV_TO_STORY_BANK } from "../../prompts/skills";
 import { SECTIONS } from "../../shared/types";
 import type { BgResponse, ChatMessage, SectionId, StoryBank, StoryItem } from "../../shared/types";
-import { parseJsonReply } from "./json";
+import { parseJsonReply } from "../../shared/json";
 
 export type Extracted = Record<SectionId, string[]>;
 

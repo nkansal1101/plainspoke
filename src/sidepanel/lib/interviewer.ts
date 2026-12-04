@@ -3,7 +3,7 @@ import interviewerPrompt from "../../prompts/interviewer.md?raw";
 import { INTERVIEWER_SKILL } from "../../prompts/skills";
 import { SECTIONS } from "../../shared/types";
 import type { BgResponse, ChatMessage, InterviewTurn, SectionId, StoryBank, Suggestion } from "../../shared/types";
-import { parseJsonReply } from "./json";
+import { parseJsonReply } from "../../shared/json";
 
 export interface NextTurn {
   suggestions: Suggestion[];

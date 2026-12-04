@@ -1,16 +1,18 @@
 // Side panel: upar tabs, neeche jo tab chuna wo screen
 import { useEffect, useState } from "react";
+import CommentTab from "./components/CommentTab";
 import InterviewTab from "./components/InterviewTab";
 import MeriInfoTab from "./components/MeriInfoTab";
 import ProfileTab from "./components/ProfileTab";
 import SettingsTab from "./components/SettingsTab";
 
-type TabId = "info" | "interview" | "profile" | "settings";
+type TabId = "info" | "interview" | "profile" | "comment" | "settings";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "info", label: "Meri Info" },
   { id: "interview", label: "Interview" },
   { id: "profile", label: "Profile" },
+  { id: "comment", label: "Comment" },
   { id: "settings", label: "Settings" },
 ];
 
@@ -36,7 +38,7 @@ export default function App() {
     }
   }
 
-  // LinkedIn par 💡 dabe to background "panelTab" rakhta hai: us tab par jao, phir flag mita do.
+  // LinkedIn par 💡/✨ dabe to background "panelTab" rakhta hai: us tab par jao, phir flag mita do.
   // (panel abhi khula ho ya pehle se khula ho, dono mein kaam kare)
   useEffect(() => {
     const go = (t: unknown) => {
@@ -70,6 +72,7 @@ export default function App() {
       {tab === "info" && <MeriInfoTab />}
       {tab === "interview" && <InterviewTab />}
       {tab === "profile" && <ProfileTab />}
+      {tab === "comment" && <CommentTab />}
       {tab === "settings" && <SettingsTab />}
     </main>
   );

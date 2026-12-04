@@ -11,6 +11,10 @@ import humanizerExamples from "./linkedin-humanizer/references/examples.md?raw";
 import humanizerVoice from "./linkedin-humanizer/references/voice-fingerprint.md?raw";
 import interviewerSkill from "./linkedin-interviewer/SKILL.md?raw";
 import interviewerQuestions from "./linkedin-interviewer/references/question-bank.md?raw";
+import commentSkill from "./linkedin-comment-drafter/SKILL.md?raw";
+import commentTemplates from "./linkedin-comment-drafter/references/comment-templates.md?raw";
+import commentExamples from "./linkedin-comment-drafter/references/examples.md?raw";
+import commentVoicePointer from "./linkedin-comment-drafter/references/voice-rules.md?raw";
 import voiceRules from "./shared/voice-rules.md?raw";
 import precedence from "./shared/precedence.md?raw";
 import storyBankTemplate from "./shared/story-bank.md?raw";
@@ -52,4 +56,13 @@ export const CV_TO_STORY_BANK = [
   file("references/story-bank.md", storyBankTemplate),
   file("references/untrusted-content.md", untrustedContent),
   file("references/voice-rules.md", voiceRules),
+].join("\n");
+
+export const COMMENT_DRAFTER_SKILL = [
+  file("skills/linkedin-comment-drafter/SKILL.md", commentSkill),
+  file("skills/linkedin-comment-drafter/references/comment-templates.md", commentTemplates),
+  file("skills/linkedin-comment-drafter/references/examples.md", commentExamples),
+  file("skills/linkedin-comment-drafter/references/voice-rules.md", commentVoicePointer),
+  ...shared,
+  file("references/untrusted-content.md", untrustedContent),
 ].join("\n");

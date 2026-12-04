@@ -75,9 +75,21 @@ export type BgRequest =
   | { type: "chat"; messages: ChatMessage[] } // AI se jawab likhwao
   | { type: "test" } // active provider check karo
   | { type: "embed"; kind: EmbedKind; texts: string[] } // fingerprint banao (jawab: EmbedResponse)
-  | { type: "match"; text: string; top?: number } // Story Bank ki milti lines (jawab: MatchResponse)
+  | { type: "match"; text: string; top?: number; sections?: SectionId[] } // Story Bank ki milti lines (jawab: MatchResponse); sections = sirf in sections mein dhundho
   | { type: "profile-open"; url: string } // 💡 dabaya: panel kholo/band karo (jawab text: "opened" | "closed")
-  | { type: "profile-capture"; url: string; text: string; error: string }; // page padh liya (scroll ke baad)
+  | { type: "profile-capture"; url: string; text: string; error: string } // page padh liya (scroll ke baad)
+  | { type: "relevance"; posts: { id: string; author: string; text: string }[] } // AI: kis post par comment banta hai (jawab: RelevanceResponse)
+  | { type: "comment-open"; url: string; postId: string; author: string; text: string }; // feed post par ✨ dabaya
+
+// Feed se aayi post (side panel "Comment" tab padhta hai)
+export interface CommentCapture {
+  url: string;
+  postId: string; // page par post ko dobara dhundhne ke liye ("Use" button)
+  tabId?: number; // kis LinkedIn tab mein hai (background bharta hai)
+  author: string;
+  text: string;
+  at: number;
+}
 
 // Content script se aaya profile (side panel padhta hai)
 export interface ProfileCapture {
@@ -118,3 +130,14 @@ export type ModelStatus =
   | { type: "model-status"; state: "loading"; percent: number }
   | { type: "model-status"; state: "ready" }
   | { type: "model-status"; state: "error"; error: string };
+
+export type RelevanceResponse =
+  | { ok: true; verdicts: { id: string; comment: boolean; why: string }[] }
+  | { ok: false; error: string };
+
+// Side panel -> LinkedIn tab ka content script: draft ko us post ke comment box mein daalo (Post nahi dabata)
+export interface CommentInsert {
+  type: "comment-insert";
+  postId: string;
+  text: string;
+}

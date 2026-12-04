@@ -1,8 +1,12 @@
 // LinkedIn page ke andar chalne wali script.
 // Profile page (linkedin.com/in/...) par neeche-right ek 💡 button dikhata hai.
 // Click par page ka dikhne wala text padh ke background ko bhejta hai; baaki kaam side panel karta hai.
-// Ye script page par kuch likhta/post nahi karta, sirf padhta hai.
+// Ye script kabhi kuch post nahi karta. Sirf ek jagah page chhoota hai: Comment tab ke "Comment box mein
+// daalo" par post ka Comment button dabake text daalta hai (feed.ts); Post button tum khud dabate ho.
 import type { BgResponse } from "../shared/types";
+import { startFeed } from "./feed";
+
+startFeed(); // feed par ✨ (feed.ts)
 
 const MAX_CHARS = 25_000;
 
