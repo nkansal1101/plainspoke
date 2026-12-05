@@ -5,14 +5,18 @@
 import { PROVIDERS } from "../../shared/types";
 import type { ProviderConfig, ProviderId, Settings } from "../../shared/types";
 import { BaseProvider } from "./base";
+import { GeminiProvider } from "./gemini";
 import { HostingerProvider } from "./hostinger";
 import { LiteLLMProvider } from "./litellm";
+import { OpenAIProvider } from "./openai";
 import { PortkeyProvider } from "./portkey";
 
 type ProviderClass = new (config: ProviderConfig, label: string) => BaseProvider;
 
 // Record<ProviderId, ...> ki wajah se koi provider chhoota to TypeScript error dega
 const CLASSES: Record<ProviderId, ProviderClass> = {
+  openai: OpenAIProvider,
+  gemini: GeminiProvider,
   hostinger: HostingerProvider,
   portkey: PortkeyProvider,
   litellm: LiteLLMProvider,

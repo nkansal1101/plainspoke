@@ -7,8 +7,10 @@ import type { Interview, SectionId, Settings, StoryBank, StoryItem } from "./typ
 function defaultSettings(): Settings {
   const empty = { apiKey: "", model: "", url: "" };
   return {
-    active: "hostinger",
+    active: "openai", // zyada tar logon ke paas OpenAI ya Gemini ki key hoti hai
     providers: {
+      openai: { ...empty },
+      gemini: { ...empty },
       hostinger: { ...empty },
       portkey: { ...empty },
       litellm: { ...empty },

@@ -8,6 +8,8 @@ type Status = { kind: "ok" | "error" | "info"; text: string } | null;
 
 // Model ke khaane mein halka sa hint
 const MODEL_HINT: Record<ProviderId, string> = {
+  openai: "jaise gpt-5.6-luna",
+  gemini: "jaise gemini-3.8-flash",
   hostinger: "jaise qwen-3.8",
   portkey: "Portkey dashboard wala model naam",
   litellm: "LiteLLM config wala model naam",
@@ -119,6 +121,12 @@ export default function SettingsTab() {
 
       <label>
         API key {info.needsUrl && <span className="muted">(optional)</span>}
+        {info.keyUrl && (
+          <a className="muted" href={info.keyUrl} target="_blank" rel="noreferrer">
+            {" "}
+            (key yahan se lo)
+          </a>
+        )}
         <div className="row">
           <input
             type={showKey ? "text" : "password"}

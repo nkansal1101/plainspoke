@@ -1,9 +1,12 @@
 // Data ka dhaancha. Side panel aur background dono isko use karte hain.
 
 // ---- 1. Providers (sirf ye 3) ----
-export type ProviderId = "hostinger" | "portkey" | "litellm";
+export type ProviderId = "openai" | "gemini" | "hostinger" | "portkey" | "litellm";
 
-export const PROVIDERS: { id: ProviderId; label: string; needsUrl: boolean }[] = [
+// keyUrl = API key kahan se milegi (Settings mein link)
+export const PROVIDERS: { id: ProviderId; label: string; needsUrl: boolean; keyUrl?: string }[] = [
+  { id: "openai", label: "OpenAI", needsUrl: false, keyUrl: "https://platform.openai.com/api-keys" },
+  { id: "gemini", label: "Google Gemini", needsUrl: false, keyUrl: "https://aistudio.google.com/apikey" },
   { id: "hostinger", label: "Hostinger AI Router", needsUrl: false },
   { id: "portkey", label: "Portkey", needsUrl: false },
   { id: "litellm", label: "LiteLLM", needsUrl: true }, // apna server, URL tum doge
