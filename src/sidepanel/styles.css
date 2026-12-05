@@ -8,6 +8,10 @@
   --accent-text: #ffffff;
   --ok: #057642;
   --error: #b24020;
+  --banner-bg: #e8f4f1;
+  --banner-border: #146e60;
+  --banner-text: #12352f;
+  --banner-muted: #3d5f58;
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 14px;
 }
@@ -22,6 +26,10 @@
     --accent-text: #1b1f23;
     --ok: #5cc98c;
     --error: #f28b70;
+    --banner-bg: #123630;
+    --banner-border: #2e9c88;
+    --banner-text: #e8f4f1;
+    --banner-muted: #a9c9c2;
   }
 }
 
@@ -224,8 +232,11 @@ ul.plain { list-style: none; padding-left: 0; display: flex; flex-direction: col
 .onboarding .steps button { padding: 2px 8px; }
 .update-banner {
   display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; padding: 8px 10px;
-  border: 1px solid #146e60; border-radius: 8px; background: #e8f4f1;
+  border: 1px solid var(--banner-border); border-radius: 8px; background: var(--banner-bg);
+  color: var(--banner-text);
 }
+.update-banner .muted { color: var(--banner-muted); }
+.update-banner button.icon { color: var(--banner-text); }
 .update-banner .row { align-items: center; gap: 10px; }
 .update-banner a.button {
   background: #146e60; color: #fff; padding: 4px 12px; border-radius: 6px; text-decoration: none; font-weight: 600;
