@@ -21,12 +21,12 @@ number or name that isn't in your Story Bank or on the page).
 
 ## Install (about 2 minutes)
 
-1. Download `plainspoke-vX.Y.Z.zip` from the [latest release](../../releases/latest) and unzip it.
+1. **[⬇️ Download plainspoke.zip](https://github.com/nkansal1101/plainspoke/releases/latest/download/plainspoke.zip)** (always the latest version) and unzip it.
 2. Open `chrome://extensions` in Chrome and turn on **Developer mode** (top right).
-3. Click **Load unpacked** and pick the unzipped folder.
+3. Click **Load unpacked** and pick the unzipped `plainspoke` folder.
 4. Pin Plainspoke from the puzzle icon, then click it to open the side panel.
 
-**Updating:** download the new zip, replace the files in the same folder, then click ↻ on
+**Updating:** download the zip again from the same link, replace the files in the same folder, then click ↻ on
 `chrome://extensions`. Your data stays, even if you use a different folder.
 
 Chrome may sometimes ask whether to keep developer-mode extensions enabled. That is normal for
