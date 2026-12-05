@@ -59,7 +59,9 @@ export default function App() {
 
   return (
     <main>
-      <h1>Plainspoke</h1>
+      <h1>
+        Plainspoke <span className="muted subtitle">AI assistant for LinkedIn</span>
+      </h1>
       <nav className="tabs">
         {TABS.map((t) => (
           <button
