@@ -2,6 +2,7 @@
 // relevance (laptop par, free) -> chhanni 2: AI se haan/na (5-5 posts ek call) -> haan par ✨.
 // ✨ click = side panel "Comment" tab.
 // Sirf padhta hai, LinkedIn par kuch click/post nahi karta.
+import { alive, every } from "./alive";
 import type { BgResponse, CommentInsert, MatchResponse, RelevanceResponse } from "../shared/types";
 
 // Chhanni 1 sirf saaf bekaar (bilkul alag vishay) hataati hai; asli faisla AI (chhanni 2) karta hai
@@ -26,13 +27,13 @@ const isSinglePost = () => /^\/(feed\/update|posts)\//.test(location.pathname);
 // ---- Post pehchanna ----
 // Naya LinkedIn (2026): post ka bahar wala dabba = componentkey "expanded<id>FeedType_...".
 // Purana LinkedIn: data-urn="urn:li:activity:...". Dono dhundhte hain.
-const POST_SELECTOR =
+export const POST_SELECTOR =
   "[componentkey^='expanded'][componentkey*='FeedType_'], [data-urn^='urn:li:activity:'], [data-id^='urn:li:activity:']";
 // Like/Comment/Repost wali patti (naye design mein)
-const TOOLS_SELECTOR = "[componentkey*='replaceableCommentTools']";
+export const TOOLS_SELECTOR = "[componentkey*='replaceableCommentTools']";
 
 // ---- Post ke hisse padhna ----
-const textOf = (el: Element | null) => ((el as HTMLElement | null)?.innerText ?? "").trim();
+export const textOf = (el: Element | null) => ((el as HTMLElement | null)?.innerText ?? "").trim();
 
 // Post ke text mein se LinkedIn ka kachra (buttons, ginti, "1st", "3d •") hatao
 const NOISE =
@@ -43,7 +44,7 @@ const NOISE =
 const SOCIAL = /^(followed by .+|.+ (likes?|loves?|celebrates?|supports?|finds? this|reposted|commented on|replied to|reacted to|is interested in|insightful|funny).*this.*|.+ reposted this)$/i;
 const HEADER = /^(feed post|suggested|.*\d+\s*(s|m|h|d|w|mo|y)\s*•.*|.*•\s*(follow|1st|2nd|3rd\+?)\s*)$/i;
 
-function postText(post: HTMLElement): string {
+export function postText(post: HTMLElement): string {
   let text = textOf(post);
   const tools = post.querySelector(TOOLS_SELECTOR);
   if (tools) text = text.replace(textOf(tools), "");
@@ -57,13 +58,13 @@ function postText(post: HTMLElement): string {
 
 // Pehla profile/company link aksar sirf photo hota hai (text khaali); pehla naam wala link lo
 // Social line ("Followed by X") ke andar wala naam author nahi hai, use chhodo
-function postAuthor(post: HTMLElement): string {
+export function postAuthor(post: HTMLElement): string {
   const lines = textOf(post).split("\n").map((l) => l.trim());
   const social = lines.filter((l) => SOCIAL.test(l)).join("\n");
   for (const link of Array.from(post.querySelectorAll("a[href*='/in/'], a[href*='/company/']"))) {
-    const name = textOf(link).split("\n").map((l) => l.trim()).find(Boolean);
+    const name = cleanName(textOf(link));
     if (name && social.includes(name)) continue;
-    if (name) return name.replace(/\s*•.*$/, "").replace(/\d+\s*(s|m|h|d|w|mo|y)$/, "").trim();
+    if (name) return name;
   }
   return "";
 }
@@ -87,15 +88,39 @@ function postUrl(post: HTMLElement): string {
   return urn ? `https://www.linkedin.com/feed/update/${urn}/` : location.href;
 }
 
-// Feed ke left card se apna naam (apni posts chhodne ke liye)
-function myName(): string {
-  return textOf(
-    document.querySelector("[componentkey='feedIdentityModuleComponentRef'] a, .feed-identity-module__actor-meta a"),
-  )
-    .split("\n")
-    .map((l) => l.trim())
-    .find(Boolean) ?? "";
+// Feed ke left card se apna naam (apni posts/comments pehchanne ke liye). Jis page par card na ho,
+// wahan pichli baar ka yaad rakha naam (chrome.storage.local, sirf is browser mein).
+let savedName = "";
+chrome.storage.local
+  .get("myName")
+  .then((r) => (savedName = typeof r.myName === "string" ? r.myName : ""))
+  .catch(() => {});
+export function myName(): string {
+  // Card ka pehla link photo hota hai (text khaali); pehla naam wala link lo
+  const links = Array.from(
+    document.querySelectorAll("[componentkey='feedIdentityModuleComponentRef'] a, .feed-identity-module__actor-meta a"),
+  );
+  const name = links.map((a) => cleanName(textOf(a))).find(Boolean) ?? "";
+  if (name && name !== savedName && alive()) {
+    savedName = name;
+    chrome.storage.local.set({ myName: name }).catch(() => {});
+  }
+  return name || savedName;
 }
+// Naam ke link mein LinkedIn ", Open to work", "Verified Profile", "Premium Profile", "1st", "2d •" chipka deta hai
+export function cleanName(raw: string): string {
+  const first = raw.split("\n").map((l) => l.trim()).find(Boolean) ?? "";
+  return first
+    .split(",")[0]
+    .replace(/\s*•.*$/, "")
+    .replace(/\s+(verified|premium)\b.*$/i, "")
+    .replace(/\s+(1st|2nd|3rd\+?)$/i, "")
+    .replace(/\d+\s*(s|m|h|d|w|mo|y)$/, "")
+    .trim();
+}
+
+// Naam milana: LinkedIn kabhi CAPITAL mein dikhata hai
+export const sameName = (a: string, b: string) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
 
 // ---- Chhantna ----
 const HIRING =
@@ -114,7 +139,7 @@ function skipReason(post: HTMLElement, rawText: string): string {
   if (HIRING.test(text)) return "hiring";
   if (ANNOUNCEMENT.test(text)) return "announcement";
   const me = myName();
-  if (me && postAuthor(post) === me) return "own";
+  if (sameName(postAuthor(post), me)) return "own";
   return "";
 }
 
@@ -231,7 +256,7 @@ function boxOf(el: HTMLElement): DOMRect | null {
 const onScreen = (r: DOMRect) => r.top < window.innerHeight + 200 && r.bottom > -200;
 
 // Post-dabba na mile to: Like/Comment patti se upar chadho jab tak post ka text aur author link na mil jaaye
-function postsFromTools(): HTMLElement[] {
+export function postsFromTools(): HTMLElement[] {
   const out: HTMLElement[] = [];
   document.querySelectorAll<HTMLElement>(TOOLS_SELECTOR).forEach((tools) => {
     let el = tools.parentElement;
@@ -262,8 +287,8 @@ function scan() {
 }
 
 // ---- Side panel ka "Comment box mein daalo": post ka comment box kholo, text daalo. Post NAHI dabata. ----
-const EDITOR = "[contenteditable='true'], [role='textbox']";
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const EDITOR = "[contenteditable='true'], [role='textbox']";
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function commentButton(post: HTMLElement): HTMLElement | null {
   const buttons = Array.from(post.querySelectorAll<HTMLElement>("button"));
@@ -304,6 +329,5 @@ chrome.runtime.onMessage.addListener((req: CommentInsert, _sender, sendResponse)
 });
 
 export function startFeed() {
-  scan();
-  setInterval(scan, 1500); // LinkedIn scroll par nayi posts jodta rehta hai
+  every(scan, 1500); // LinkedIn scroll par nayi posts jodta rehta hai
 }

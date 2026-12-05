@@ -3,16 +3,18 @@ import { useEffect, useState } from "react";
 import CommentTab from "./components/CommentTab";
 import InterviewTab from "./components/InterviewTab";
 import MeriInfoTab from "./components/MeriInfoTab";
+import ReplyTab from "./components/ReplyTab";
 import ProfileTab from "./components/ProfileTab";
 import SettingsTab from "./components/SettingsTab";
 
-type TabId = "info" | "interview" | "profile" | "comment" | "settings";
+type TabId = "info" | "interview" | "profile" | "comment" | "reply" | "settings";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "info", label: "Meri Info" },
   { id: "interview", label: "Interview" },
   { id: "profile", label: "Profile" },
   { id: "comment", label: "Comment" },
+  { id: "reply", label: "Reply" },
   { id: "settings", label: "Settings" },
 ];
 
@@ -38,7 +40,7 @@ export default function App() {
     }
   }
 
-  // LinkedIn par 💡/✨ dabe to background "panelTab" rakhta hai: us tab par jao, phir flag mita do.
+  // LinkedIn par 💡/✨/↩️ dabe to background "panelTab" rakhta hai: us tab par jao, phir flag mita do.
   // (panel abhi khula ho ya pehle se khula ho, dono mein kaam kare)
   useEffect(() => {
     const go = (t: unknown) => {
@@ -73,6 +75,7 @@ export default function App() {
       {tab === "interview" && <InterviewTab />}
       {tab === "profile" && <ProfileTab />}
       {tab === "comment" && <CommentTab />}
+      {tab === "reply" && <ReplyTab />}
       {tab === "settings" && <SettingsTab />}
     </main>
   );

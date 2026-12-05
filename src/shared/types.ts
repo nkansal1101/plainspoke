@@ -79,6 +79,7 @@ export type BgRequest =
   | { type: "profile-open"; url: string } // 💡 dabaya: panel kholo/band karo (jawab text: "opened" | "closed")
   | { type: "profile-capture"; url: string; text: string; error: string } // page padh liya (scroll ke baad)
   | { type: "relevance"; posts: { id: string; author: string; text: string }[] } // AI: kis post par comment banta hai (jawab: RelevanceResponse)
+  | { type: "reply-open"; mode: ReplyMode; target: string; post: { author: string; text: string }; comments: ThreadComment[] } // ↩️ dabaya
   | { type: "comment-open"; url: string; postId: string; author: string; text: string }; // feed post par ✨ dabaya
 
 // Feed se aayi post (side panel "Comment" tab padhta hai)
@@ -139,5 +140,33 @@ export type RelevanceResponse =
 export interface CommentInsert {
   type: "comment-insert";
   postId: string;
+  text: string;
+}
+
+// ---- Replies (Step 7) ----
+export type ReplyMode = "single" | "thread";
+
+// Page se padha ek comment. replyTo = jis top-level comment ke neeche hai ("" = khud top-level)
+export interface ThreadComment {
+  id: string; // LinkedIn ka comment id (urn ka aakhri number)
+  author: string;
+  text: string;
+  replyTo: string;
+  mine: boolean;
+}
+
+export interface ReplyCapture {
+  mode: ReplyMode;
+  target: string; // single mode: jis comment ka jawab dena hai
+  post: { author: string; text: string };
+  comments: ThreadComment[];
+  tabId?: number;
+  at: number;
+}
+
+// Side panel -> content script: is comment ka Reply box kholo, text daalo (Post nahi dabata)
+export interface ReplyInsert {
+  type: "reply-insert";
+  commentId: string;
   text: string;
 }

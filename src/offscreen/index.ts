@@ -21,6 +21,9 @@ onnxWasm.wasmPaths = {
   wasm: chrome.runtime.getURL("ort/ort-wasm-simd-threaded.asyncify.wasm"),
 };
 env.allowLocalModels = false; // model sirf Hugging Face se (pehli baar), phir browser cache se
+// wasm file extension ke andar hi hai (dist/ort), use browser Cache mein daalne ki zaroorat nahi.
+// Chrome chrome-extension:// URL ko Cache mein nahi rakhne deta, to har baar "Failed to cache" warning aati thi.
+env.useWasmCache = false;
 
 function sendStatus(status: ModelStatus) {
   // Koi sun na raha ho (side panel band) to error aata hai; use chhod do

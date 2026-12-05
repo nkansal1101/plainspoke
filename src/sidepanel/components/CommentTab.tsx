@@ -12,7 +12,7 @@ interface SavedResult {
 }
 
 // Skill ke reaction naam -> LinkedIn ka button
-const REACTION_LABEL: Record<Reaction, string> = {
+export const REACTION_LABEL: Record<Reaction, string> = {
   LIKE: "👍 Like",
   PRAISE: "👏 Celebrate",
   EMPATHY: "❤️ Love",

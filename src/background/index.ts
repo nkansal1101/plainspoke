@@ -16,6 +16,7 @@ import type {
   MatchResponse,
   OffscreenRequest,
   CommentCapture,
+  ReplyCapture,
   ProfileCapture,
   RelevanceResponse,
   SectionId,
@@ -241,6 +242,15 @@ function commentOpen(req: Extract<BgRequest, { type: "comment-open" }>, tabId?: 
   return { ok: true, text: "opened" };
 }
 
+// ---- ↩️ comment: panel kholo, thread rakho, "Reply" tab ----
+function replyOpen(req: Extract<BgRequest, { type: "reply-open" }>, tabId?: number, windowId?: number): BgResponse {
+  if (windowId === undefined) return { ok: false, error: "Tab nahi mila" };
+  chrome.sidePanel.open({ windowId }).catch(() => {}); // click ke turant baad, bina await
+  const capture: ReplyCapture = { mode: req.mode, target: req.target, post: req.post, comments: req.comments, tabId, at: Date.now() };
+  chrome.storage.session.set({ replyCapture: capture, panelTab: "reply" });
+  return { ok: true, text: "opened" };
+}
+
 chrome.runtime.onMessage.addListener((req: BgRequest, sender, sendResponse) => {
   // Sirf apne messages; offscreen ke liye ya status wale messages chhod do
   switch (req?.type) {
@@ -249,6 +259,9 @@ chrome.runtime.onMessage.addListener((req: BgRequest, sender, sendResponse) => {
       return false;
     case "comment-open":
       sendResponse(commentOpen(req, sender.tab?.id, sender.tab?.windowId));
+      return false;
+    case "reply-open":
+      sendResponse(replyOpen(req, sender.tab?.id, sender.tab?.windowId));
       return false;
     case "profile-capture":
       sendResponse(profileCapture(req));

@@ -2,11 +2,15 @@
 // Profile page (linkedin.com/in/...) par neeche-right ek 💡 button dikhata hai.
 // Click par page ka dikhne wala text padh ke background ko bhejta hai; baaki kaam side panel karta hai.
 // Ye script kabhi kuch post nahi karta. Sirf ek jagah page chhoota hai: Comment tab ke "Comment box mein
-// daalo" par post ka Comment button dabake text daalta hai (feed.ts); Post button tum khud dabate ho.
+// daalo" / "Reply box mein daalo" par Comment/Reply button dabake text daalta hai (feed.ts, comments.ts);
+// Post button tum khud dabate ho.
 import type { BgResponse } from "../shared/types";
+import { every } from "./alive";
+import { startComments } from "./comments";
 import { startFeed } from "./feed";
 
 startFeed(); // feed par ✨ (feed.ts)
+startComments(); // comments par ↩️ (comments.ts)
 
 const MAX_CHARS = 25_000;
 
@@ -49,8 +53,7 @@ function syncButton() {
   if (onProfile && !host.isConnected) document.body.appendChild(host);
   if (!onProfile && host.isConnected) host.remove();
 }
-syncButton();
-setInterval(syncButton, 1000);
+every(syncButton, 1000);
 
 // ---- Page ka text padhna ----
 // Page par kuch click NAHI karte (pehle "see more" click karne se Activity ki post khul jaati thi).
