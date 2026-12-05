@@ -59,7 +59,7 @@ export default function App() {
 
   return (
     <main>
-      <h1>LinkedIn Assistant</h1>
+      <h1>Plainspoke</h1>
       <nav className="tabs">
         {TABS.map((t) => (
           <button

@@ -34,7 +34,7 @@ shadow.innerHTML = `
     }
   </style>
   <div class="tip"></div>
-  <button title="LinkedIn Assistant: profile suggestions">💡</button>
+  <button title="Plainspoke: profile suggestions">💡</button>
 `;
 const button = shadow.querySelector("button")!;
 const tip = shadow.querySelector<HTMLDivElement>(".tip")!;
