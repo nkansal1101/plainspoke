@@ -69,4 +69,4 @@ via [Transformers.js](https://github.com/huggingface/transformers.js).
 
 ## License
 
-[MIT](LICENSE) © 2026 Naman Kansal. The bundled linkedin-skills files keep their own MIT license.
+[Apache License 2.0](LICENSE) © 2026 Loopnest. See [NOTICE](NOTICE). The bundled linkedin-skills files keep their own MIT license.

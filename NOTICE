@@ -1,0 +1,12 @@
+Plainspoke: AI Assistant for LinkedIn
+Copyright 2026 Loopnest
+
+This product includes software developed by Loopnest.
+
+This product bundles the linkedin-skills skill files by Sergey Bulaev
+(https://github.com/sergebulaev/linkedin-skills), licensed under the MIT License;
+see src/prompts/skills/LICENSE.
+
+Plainspoke is an independent project and is not affiliated with, endorsed by
+or sponsored by LinkedIn Corporation. "Plainspoke" is a name of Loopnest; this
+license does not grant permission to use it.
