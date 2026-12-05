@@ -8,5 +8,7 @@ This product bundles the linkedin-skills skill files by Sergey Bulaev
 see src/prompts/skills/LICENSE.
 
 Plainspoke is an independent project and is not affiliated with, endorsed by
-or sponsored by LinkedIn Corporation. "Plainspoke" is a name of Loopnest; this
-license does not grant permission to use it.
+or sponsored by LinkedIn Corporation.
+
+"Plainspoke" and the Plainspoke logo are trademarks of Loopnest. The Apache
+License 2.0 does not grant permission to use them (see section 6 of the License).
