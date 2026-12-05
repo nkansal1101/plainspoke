@@ -1,0 +1,66 @@
+# Release apne aap: master par push hote hi manifest.json ka version dekho.
+# Us version ka release (v1.2.3) pehle se hai to kuch nahi. Nahi hai to build -> plainspoke.zip -> release.
+# Naya version chhodne ke liye bas public/manifest.json mein "version" badha ke push karo.
+name: Release
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch: # Actions tab se haath se bhi chala sakte ho
+
+permissions:
+  contents: write # release banane aur zip attach karne ke liye
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version from manifest.json
+        id: v
+        run: echo "version=$(node -p "require('./public/manifest.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if this version is already released
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then
+            echo "v${{ steps.v.outputs.version }} already released, nothing to do."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.exists == 'false'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build plainspoke.zip
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          npm ci
+          npm run release
+
+      - name: Create the release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          gh release create "v$VERSION" plainspoke.zip \
+            --target "$GITHUB_SHA" \
+            --title "Plainspoke v$VERSION" \
+            --latest \
+            --generate-notes \
+            --notes "⬇️ Download **plainspoke.zip** below (not \"Source code\"), or use the permanent link: https://github.com/nkansal1101/plainspoke/releases/latest/download/plainspoke.zip
+
+          **Update:** unzip, replace the files in your existing plainspoke folder, then click ↻ on chrome://extensions. Your data stays.
+          **New install:** chrome://extensions → Developer mode → Load unpacked → pick the plainspoke folder."
