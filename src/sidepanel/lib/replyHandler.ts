@@ -27,7 +27,7 @@ export interface ReplyResult {
 
 export async function draftReplies(cap: ReplyCapture, bank: StoryBank, me: string): Promise<ReplyResult> {
   const { byId, text: bankText } = numberBank(bank);
-  if (!byId.size) throw new Error("Story Bank khaali hai. Pehle Meri Info mein CV daalo.");
+  if (!byId.size) throw new Error("Your Story Bank is empty. Upload your CV in My Info first.");
   const known = new Map(cap.comments.map((c) => [c.id, c]));
 
   const comments = cap.comments.map(({ id, author, text, replyTo }) => ({ id, author, text, replyTo }));

@@ -8,11 +8,11 @@ type Status = { kind: "ok" | "error" | "info"; text: string } | null;
 
 // Model ke khaane mein halka sa hint
 const MODEL_HINT: Record<ProviderId, string> = {
-  openai: "jaise gpt-5.6-luna",
-  gemini: "jaise gemini-3.8-flash",
-  hostinger: "jaise qwen-3.8",
-  portkey: "Portkey dashboard wala model naam",
-  litellm: "LiteLLM config wala model naam",
+  openai: "e.g. gpt-5.6-luna",
+  gemini: "e.g. gemini-3.8-flash",
+  hostinger: "e.g. qwen-3.8",
+  portkey: "Model name from your Portkey dashboard",
+  litellm: "Model name from your LiteLLM config",
 };
 
 export default function SettingsTab() {
@@ -26,7 +26,7 @@ export default function SettingsTab() {
     getSettings().then(setSettings);
   }, []);
 
-  if (!settings) return <p className="muted">Load ho raha hai...</p>;
+  if (!settings) return <p className="muted">Loading...</p>;
 
   const active = settings.active;
   const info = PROVIDERS.find((p) => p.id === active)!;
@@ -59,12 +59,12 @@ export default function SettingsTab() {
         const u = new URL(config.url);
         origin = `${u.protocol}//${u.hostname}/*`;
       } catch {
-        setStatus({ kind: "error", text: "URL sahi nahi hai, jaise http://localhost:4000" });
+        setStatus({ kind: "error", text: "Invalid URL, e.g. http://localhost:4000" });
         return false;
       }
       const granted = await chrome.permissions.request({ origins: [origin] });
       if (!granted) {
-        setStatus({ kind: "error", text: "Chrome permission nahi mili, LiteLLM call nahi ho payegi" });
+        setStatus({ kind: "error", text: "Chrome permission was not granted, so LiteLLM calls won't work" });
         return false;
       }
     }
@@ -74,7 +74,7 @@ export default function SettingsTab() {
   }
 
   async function onSave() {
-    if (await save()) setStatus({ kind: "ok", text: "✅ Save ho gaya" });
+    if (await save()) setStatus({ kind: "ok", text: "✅ Saved" });
   }
 
   async function onTest() {
@@ -85,7 +85,7 @@ export default function SettingsTab() {
       const res: BgResponse = await chrome.runtime.sendMessage({ type: "test" });
       setStatus(
         res.ok
-          ? { kind: "ok", text: `✅ ${info.label} chal raha hai: "${res.text.slice(0, 80)}"` }
+          ? { kind: "ok", text: `✅ ${info.label} works: "${res.text.slice(0, 80)}"` }
           : { kind: "error", text: `❌ ${res.error}` },
       );
     } finally {
@@ -113,7 +113,7 @@ export default function SettingsTab() {
           Server URL
           <input
             value={config.url}
-            placeholder="jaise http://localhost:4000"
+            placeholder="e.g. http://localhost:4000"
             onChange={(e) => updateConfig({ url: e.target.value.trim() })}
           />
         </label>
@@ -124,7 +124,7 @@ export default function SettingsTab() {
         {info.keyUrl && (
           <a className="muted" href={info.keyUrl} target="_blank" rel="noreferrer">
             {" "}
-            (key yahan se lo)
+            (get a key)
           </a>
         )}
         <div className="row">
@@ -135,7 +135,7 @@ export default function SettingsTab() {
             onChange={(e) => updateConfig({ apiKey: e.target.value.trim() })}
           />
           <button type="button" className="ghost" onClick={() => setShowKey((v) => !v)}>
-            {showKey ? "Chhupao" : "Dikhao"}
+            {showKey ? "Hide" : "Show"}
           </button>
         </div>
       </label>

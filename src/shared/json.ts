@@ -38,8 +38,8 @@ export function parseJsonReply(raw: string): any {
 
   // Test ke liye: shuru aur aakhir dono dikhao (aakhir se pata chalta hai jawab kata to nahi)
   const tail = cleaned.slice(-150);
-  const cut = !cleaned.endsWith("}") ? " (jawab beech mein kata hua lagta hai)" : "";
+  const cut = !cleaned.endsWith("}") ? " (the reply looks cut off)" : "";
   throw new Error(
-    `AI ka jawab JSON nahi tha${cut}. Shuru: "${cleaned.slice(0, 120)}" ... Aakhir: "${tail}"`,
+    `The AI reply was not valid JSON${cut}. Start: "${cleaned.slice(0, 120)}" ... End: "${tail}"`,
   );
 }

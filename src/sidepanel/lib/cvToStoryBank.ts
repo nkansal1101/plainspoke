@@ -16,7 +16,7 @@ const SYSTEM_PROMPT = `${cvAdapter}\n\n${CV_TO_STORY_BANK}`;
 // 1. AI se nikalwao
 export async function extractFromCv(cvText: string): Promise<Extracted> {
   if (cvText.length > MAX_CV_CHARS) {
-    throw new Error("CV bahut lambi hai (30,000 character se zyada). Chhoti CV do.");
+    throw new Error("The CV is too long (over 30,000 characters). Please use a shorter one.");
   }
   const messages: ChatMessage[] = [
     { role: "system", content: SYSTEM_PROMPT },

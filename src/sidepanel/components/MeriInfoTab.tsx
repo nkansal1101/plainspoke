@@ -41,7 +41,7 @@ export default function MeriInfoTab() {
     getStoryBank().then(setBank);
   }, []);
 
-  if (!bank) return <p className="muted">Load ho raha hai...</p>;
+  if (!bank) return <p className="muted">Loading...</p>;
 
   // ---- CV upload ----
   async function onCvChosen(file: File | undefined) {
@@ -49,10 +49,10 @@ export default function MeriInfoTab() {
     setBusy(true);
     setPreview(null);
     try {
-      setStatus({ kind: "info", text: "PDF padh raha hoon..." });
+      setStatus({ kind: "info", text: "Reading the PDF..." });
       const cvText = await pdfToText(file);
 
-      setStatus({ kind: "info", text: "AI se nikaal raha hoon... (10-30 sec)" });
+      setStatus({ kind: "info", text: "Extracting facts with AI... (10-30 sec)" });
       const extracted = await extractFromCv(cvText);
 
       const merged = mergeCv(bank, extracted, file.name, cvText);
@@ -74,7 +74,7 @@ export default function MeriInfoTab() {
     if (!preview) return;
     setBank(await saveStoryBank(preview.merged));
     setPreview(null);
-    setStatus({ kind: "ok", text: "✅ Story Bank update ho gayi" });
+    setStatus({ kind: "ok", text: "✅ Story Bank updated" });
   }
 
   // ---- Editor ka har badlav turant save ----
@@ -100,9 +100,9 @@ export default function MeriInfoTab() {
     try {
       const data = JSON.parse(await file.text());
       if (!data || typeof data !== "object" || typeof data.sections !== "object") {
-        throw new Error("Ye Story Bank ki file nahi lagti");
+        throw new Error("This doesn't look like a Story Bank file");
       }
-      if (!confirm("Abhi wali Story Bank badal jayegi. Pakka?")) return;
+      if (!confirm("This will replace your current Story Bank. Continue?")) return;
 
       // Sirf sahi dikhne wali lines lo
       const clean = emptyStoryBank();
@@ -120,9 +120,9 @@ export default function MeriInfoTab() {
       clean.cvText = typeof data.cvText === "string" ? data.cvText : "";
 
       setBank(await saveStoryBank(clean));
-      setStatus({ kind: "ok", text: "✅ Import ho gaya" });
+      setStatus({ kind: "ok", text: "✅ Imported" });
     } catch (e) {
-      setStatus({ kind: "error", text: `❌ Import nahi hua: ${e instanceof Error ? e.message : String(e)}` });
+      setStatus({ kind: "error", text: `❌ Import failed: ${e instanceof Error ? e.message : String(e)}` });
     }
   }
 
@@ -136,11 +136,11 @@ export default function MeriInfoTab() {
               CV: {bank.cvName} <span className="muted">· {shortDate(bank.updatedAt)}</span>
             </>
           ) : (
-            <span className="muted">Abhi koi CV nahi</span>
+            <span className="muted">No CV yet</span>
           )}
         </span>
         <button onClick={() => cvInput.current?.click()} disabled={busy}>
-          {bank.cvName ? "CV badlo" : "CV upload karo"}
+          {bank.cvName ? "Replace CV" : "Upload CV (PDF)"}
         </button>
         <input
           ref={cvInput}
@@ -159,14 +159,14 @@ export default function MeriInfoTab() {
       {/* 2. Preview */}
       {preview && (
         <div className="preview">
-          <strong>Nayi CV se:</strong>
+          <strong>From the new CV:</strong>
           <ul>
-            <li>➕ {preview.added} nayi lines</li>
-            {preview.removed > 0 && <li>➖ {preview.removed} purani CV lines hatengi</li>}
-            {preview.kept > 0 && <li>✔ {preview.kept} tumhari lines waise hi rahengi</li>}
+            <li>➕ {preview.added} new lines</li>
+            {preview.removed > 0 && <li>➖ {preview.removed} old CV lines will be removed</li>}
+            {preview.kept > 0 && <li>✔ {preview.kept} of your own lines stay as they are</li>}
           </ul>
           <div className="row">
-            <button onClick={applyPreview}>Lagao</button>
+            <button onClick={applyPreview}>Apply</button>
             <button className="secondary" onClick={() => setPreview(null)}>
               Cancel
             </button>

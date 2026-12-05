@@ -7,7 +7,7 @@ import type { SectionId, StoryBank, StoryItem } from "../../shared/types";
 const SOURCE_LABEL: Record<StoryItem["source"], string> = {
   cv: "CV",
   interview: "Interview",
-  manual: "Tum",
+  manual: "You",
 };
 
 interface Props {
@@ -102,7 +102,7 @@ function Section({ label, hint, items, onItems }: SectionProps) {
             <button className="icon" title="Edit" aria-label="Edit" onClick={() => startEdit(item)}>
               ✏️
             </button>
-            <button className="icon" title="Hatao" aria-label="Hatao" onClick={() => remove(item.id)}>
+            <button className="icon" title="Delete" aria-label="Delete" onClick={() => remove(item.id)}>
               🗑️
             </button>
           </li>
@@ -110,7 +110,7 @@ function Section({ label, hint, items, onItems }: SectionProps) {
       </ul>
 
       <input
-        placeholder="+ Line jodo, phir Enter dabao"
+        placeholder="+ Add a line, then press Enter"
         value={newText}
         onChange={(e) => setNewText(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && add()}

@@ -57,8 +57,8 @@ export async function polish(items: PolishIn[]): Promise<PolishOut[]> {
     return {
       text: c.h.text,
       warnings: [
-        ...claim.unsupported.map((u) => `"${u}" Story Bank/post mein nahi hai`),
-        ...c.leftover.map((i) => `AI nishaan: ${i}`),
+        ...claim.unsupported.map((u) => `"${u}" is not in your Story Bank or the post`),
+        ...c.leftover.map((i) => `AI tell: ${i}`),
       ],
     };
   });

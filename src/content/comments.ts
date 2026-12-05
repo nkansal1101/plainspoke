@@ -95,9 +95,9 @@ async function open(mode: ReplyMode, target: string, post: HTMLElement | null, c
       post: { author: post ? postAuthor(post) : "", text: post ? postText(post) : "" },
       comments: comments.map((c) => readComment(c, me)),
     });
-    if (!res?.ok) btn.title = `❌ ${res?.error ?? "Extension se jawab nahi aaya"}`;
+    if (!res?.ok) btn.title = `❌ ${res?.error ?? "The extension did not respond"}`;
   } catch {
-    btn.textContent = "↻ page refresh karo";
+    btn.textContent = "↻ refresh the page";
   }
 }
 
@@ -141,7 +141,7 @@ function scan() {
     const replyBtn = ownReplyButton(el);
     const { host, btn } = makeButton(
       "↩️",
-      "Is comment ka jawab banao",
+      "Draft a reply to this comment",
       replyBtn ? "display:inline-flex;align-items:center;margin-left:6px;" : "position:absolute;top:6px;right:120px;z-index:5;",
     );
     btn.addEventListener("click", (e) => {
@@ -177,8 +177,8 @@ function scan() {
     const others = commentsIn(post).filter((c) => !sameName(commentAuthor(c), me));
     if (!others.length) continue; // jawab dene layak koi comment khula nahi
     const { host, btn } = makeButton(
-      "↩️ Sab comments",
-      "Page par khule saare comments ke jawab banao",
+      "↩️ Reply all",
+      "Draft replies to every comment open on the page",
       "display:inline-flex;align-items:center;align-self:center;margin-left:8px;",
     );
     host.classList.add("lia-reply-all");
@@ -193,10 +193,10 @@ function scan() {
 // ---- Side panel ka "Reply box mein daalo" ----
 async function insertReply(req: ReplyInsert): Promise<BgResponse> {
   const el = findComment(req.commentId);
-  if (!el) return { ok: false, error: "Comment page par nahi mila (page badla?). Copy karke khud paste karo." };
+  if (!el) return { ok: false, error: "Comment not found on the page (did it change?). Copy and paste it instead." };
   el.scrollIntoView({ block: "center" });
   const btn = ownReplyButton(el);
-  if (!btn) return { ok: false, error: "Reply button nahi mila. Copy karke khud paste karo." };
+  if (!btn) return { ok: false, error: "Reply button not found. Copy and paste it instead." };
   btn.click();
 
   // Reply box: jo focus mein aaye, warna thread ke andar ka box
@@ -207,7 +207,7 @@ async function insertReply(req: ReplyInsert): Promise<BgResponse> {
     const active = document.activeElement as HTMLElement | null;
     editor = active?.matches(EDITOR) ? active : top.querySelector<HTMLElement>(EDITOR);
   }
-  if (!editor) return { ok: false, error: "Reply box nahi khula. Copy karke khud paste karo." };
+  if (!editor) return { ok: false, error: "The reply box didn't open. Copy and paste it instead." };
 
   // LinkedIn box mein @naam pehle se daal deta hai; use rakho, text uske baad
   editor.focus();
@@ -219,7 +219,7 @@ async function insertReply(req: ReplyInsert): Promise<BgResponse> {
   sel?.addRange(range);
   const before = editor.innerText.trim();
   document.execCommand("insertText", false, (before ? " " : "") + req.text);
-  return { ok: true, text: "Reply box mein daal diya. Padh ke khud Post dabao." };
+  return { ok: true, text: "Added to the reply box. Read it, then press Post yourself." };
 }
 
 chrome.runtime.onMessage.addListener((req: ReplyInsert, _sender, sendResponse) => {

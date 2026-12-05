@@ -43,7 +43,7 @@ async function ensureOffscreen(): Promise<void> {
       .createDocument({
         url: OFFSCREEN_PATH,
         reasons: [chrome.offscreen.Reason.WORKERS],
-        justification: "Story Bank aur posts ke embeddings banane ke liye local model chalana",
+        justification: "Run a local model to embed the Story Bank and posts",
       })
       .finally(() => {
         creating = null;
@@ -58,7 +58,7 @@ async function embed(req: Extract<BgRequest, { type: "embed" }>): Promise<EmbedR
     await ensureOffscreen();
     const msg: OffscreenRequest = { target: "offscreen", type: "embed", kind: req.kind, texts: req.texts };
     const res: EmbedResponse | undefined = await chrome.runtime.sendMessage(msg);
-    return res ?? { ok: false, error: "Model page ne jawab nahi diya" };
+    return res ?? { ok: false, error: "The model page did not respond" };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
@@ -208,12 +208,12 @@ chrome.sidePanel.onClosed.addListener(({ windowId }) => {
 // ---- 💡 profile: panel band ho to kholo ("Profile" tab, "padh raha hoon"); khula ho to band karo ----
 // session storage = sirf browser band hone tak, disk par permanent nahi.
 function profileOpen(req: Extract<BgRequest, { type: "profile-open" }>, windowId?: number): BgResponse {
-  if (windowId === undefined) return { ok: false, error: "Tab nahi mila" };
+  if (windowId === undefined) return { ok: false, error: "Tab not found" };
 
   if (panelOpenIn.has(windowId)) {
     // close() naye Chrome (141+) mein hai; purane mein panel ke X se band karna padega
     if (typeof chrome.sidePanel.close !== "function") {
-      return { ok: false, error: "Is Chrome mein band karne ke liye panel ka X dabao" };
+      return { ok: false, error: "In this Chrome version, close the panel with its X button" };
     }
     chrome.sidePanel.close({ windowId }).catch(() => {});
     return { ok: true, text: "closed" };
@@ -235,7 +235,7 @@ function profileCapture(req: Extract<BgRequest, { type: "profile-capture" }>): B
 
 // ---- ✨ feed post: panel kholo (khula ho to khula rehne do), post rakho, "Comment" tab ----
 function commentOpen(req: Extract<BgRequest, { type: "comment-open" }>, tabId?: number, windowId?: number): BgResponse {
-  if (windowId === undefined) return { ok: false, error: "Tab nahi mila" };
+  if (windowId === undefined) return { ok: false, error: "Tab not found" };
   chrome.sidePanel.open({ windowId }).catch(() => {}); // click ke turant baad, bina await
   const capture: CommentCapture = { url: req.url, postId: req.postId, author: req.author, text: req.text, tabId, at: Date.now() };
   chrome.storage.session.set({ commentCapture: capture, panelTab: "comment" });
@@ -244,7 +244,7 @@ function commentOpen(req: Extract<BgRequest, { type: "comment-open" }>, tabId?: 
 
 // ---- ↩️ comment: panel kholo, thread rakho, "Reply" tab ----
 function replyOpen(req: Extract<BgRequest, { type: "reply-open" }>, tabId?: number, windowId?: number): BgResponse {
-  if (windowId === undefined) return { ok: false, error: "Tab nahi mila" };
+  if (windowId === undefined) return { ok: false, error: "Tab not found" };
   chrome.sidePanel.open({ windowId }).catch(() => {}); // click ke turant baad, bina await
   const capture: ReplyCapture = { mode: req.mode, target: req.target, post: req.post, comments: req.comments, tabId, at: Date.now() };
   chrome.storage.session.set({ replyCapture: capture, panelTab: "reply" });

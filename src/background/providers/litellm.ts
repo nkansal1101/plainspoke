@@ -13,8 +13,8 @@ export class LiteLLMProvider extends BaseProvider {
 
   // Base class key zaroori maanti hai; LiteLLM mein key ki jagah URL zaroori hai
   validate() {
-    if (!this.config.url) return "LiteLLM server ka URL daalo";
-    if (!this.config.model) return "LiteLLM ka model naam daalo";
+    if (!this.config.url) return "Enter your LiteLLM server URL";
+    if (!this.config.model) return "Enter a LiteLLM model name";
     return null;
   }
 }

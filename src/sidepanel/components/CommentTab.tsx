@@ -26,17 +26,17 @@ function VariantCard({ v, post }: { v: CommentVariant; post: CommentCapture }) {
 
   async function copy() {
     await navigator.clipboard.writeText(v.text);
-    setStatus({ ok: true, text: "✓ Copy ho gaya" });
+    setStatus({ ok: true, text: "✓ Copied" });
   }
 
   async function use() {
-    if (post.tabId === undefined) return setStatus({ ok: false, text: "LinkedIn tab nahi mila. Copy karke paste karo." });
+    if (post.tabId === undefined) return setStatus({ ok: false, text: "LinkedIn tab not found. Copy and paste it instead." });
     const msg: CommentInsert = { type: "comment-insert", postId: post.postId, text: v.text };
     try {
       const res: BgResponse = await chrome.tabs.sendMessage(post.tabId, msg);
       setStatus(res.ok ? { ok: true, text: `✓ ${res.text}` } : { ok: false, text: res.error });
     } catch {
-      setStatus({ ok: false, text: "LinkedIn tab se jawab nahi aaya (tab band/refresh hua?). Copy karke paste karo." });
+      setStatus({ ok: false, text: "The LinkedIn tab didn't respond (closed or refreshed?). Copy and paste it instead." });
     }
   }
 
@@ -47,7 +47,7 @@ function VariantCard({ v, post }: { v: CommentVariant; post: CommentCapture }) {
       </p>
       <p className="draft-text">{v.text}</p>
       <div className="row draft-actions">
-        <button onClick={use}>Comment box mein daalo</button>
+        <button onClick={use}>Insert into comment box</button>
         <button className="ghost" onClick={copy}>
           Copy
         </button>
@@ -121,7 +121,7 @@ export default function CommentTab() {
       <section className="tab">
         <h2>Comment</h2>
         <p className="muted">
-          LinkedIn feed (ya search mein "Posts") par jis post par ✨ dikhe, use dabao. Post yahan aa jayegi.
+          Click ✨ on a post in your LinkedIn feed (or in search results under "Posts"). The post will show up here.
         </p>
       </section>
     );
@@ -143,18 +143,18 @@ export default function CommentTab() {
       </div>
       <div className="row">
         <button onClick={run} disabled={busy}>
-          {busy ? "AI soch raha hai... (15-30 sec)" : result ? "Dobara banao" : "Comment banao"}
+          {busy ? "AI is thinking... (15-30 sec)" : result ? "Regenerate" : "Draft comments"}
         </button>
         <button className="ghost" onClick={clear} disabled={busy}>
-          Saaf karo
+          Clear
         </button>
       </div>
       {error && <p className="status error">❌ {error}</p>}
 
-      {result?.skip && <p className="status info">🚫 Skill ki salah: is post par comment mat karo. {result.skip}</p>}
+      {result?.skip && <p className="status info">🚫 The skill suggests not commenting on this post. {result.skip}</p>}
       {result && result.variants.length > 0 && (
         <>
-          <p className="muted">Pehle reaction do, phir ek comment chuno. Post button tum khud dabana.</p>
+          <p className="muted">React first, then pick a comment. You press Post yourself.</p>
           {result.variants.map((v, i) => (
             <VariantCard key={i} v={v} post={post} />
           ))}

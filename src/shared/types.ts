@@ -29,11 +29,11 @@ export interface Settings {
 export type SectionId = "timeline" | "achievements" | "projects" | "skills" | "opinions";
 
 export const SECTIONS: { id: SectionId; label: string; hint: string }[] = [
-  { id: "timeline", label: "Timeline", hint: "Role, company, kab se kab tak, kya zimmedari thi" },
-  { id: "achievements", label: "Achievements", hint: "Numbers wali baatein, jaise API latency 2s se 200ms" },
-  { id: "projects", label: "Projects", hint: "Kya banaya aur tumhara hissa" },
-  { id: "skills", label: "Skills", hint: "Tools aur technologies" },
-  { id: "opinions", label: "Opinions", hint: "Tumhari raay jispar tum ladd sako" },
+  { id: "timeline", label: "Timeline", hint: "Role, company, from-to, what you were responsible for" },
+  { id: "achievements", label: "Achievements", hint: "Results with numbers, e.g. API latency 2s to 200ms" },
+  { id: "projects", label: "Projects", hint: "What you built and your part in it" },
+  { id: "skills", label: "Skills", hint: "Tools and technologies" },
+  { id: "opinions", label: "Opinions", hint: "Positions you'd defend, lessons, stories" },
 ];
 
 // Har cheez ek line. Step 4 mein har line = ek RAG tukda.

@@ -28,7 +28,7 @@ export default function InterviewTab() {
     bottom.current?.scrollIntoView({ behavior: "smooth" });
   }, [iv?.turns.length, busy]);
 
-  if (!iv || !bank) return <p className="muted">Load ho raha hai...</p>;
+  if (!iv || !bank) return <p className="muted">Loading...</p>;
 
   const lastTurn = iv.turns[iv.turns.length - 1];
   const done = Boolean(iv.summary) || (lastTurn?.role === "assistant" && !lastTurn.text);
@@ -46,7 +46,7 @@ export default function InterviewTab() {
     try {
       const t = await nextTurn(bank, turns);
       const aiTurn: InterviewTurn = { role: "assistant", text: t.question, suggestions: t.suggestions };
-      await update({ turns: [...turns, aiTurn], summary: t.question ? "" : t.summary || "Interview khatam." });
+      await update({ turns: [...turns, aiTurn], summary: t.question ? "" : t.summary || "Interview finished." });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -95,7 +95,7 @@ export default function InterviewTab() {
   }
 
   async function restart() {
-    if (!confirm("Chat saaf ho jayegi (Story Bank waisi hi rahegi). Naya interview shuru karein?")) return;
+    if (!confirm("This clears the chat (your Story Bank stays). Start a new interview?")) return;
     await resetInterview();
     setIv({ turns: [], summary: "" });
     setError("");
@@ -105,18 +105,18 @@ export default function InterviewTab() {
     <section className="tab">
       <h2>Interview</h2>
       <p className="muted hint">
-        AI ek-ek sawaal poochega aur tumhare jawab se Story Bank ki lines suggest karega. Sirf wahi judega
-        jo tum "Jodo" karoge.
+        The AI asks one question at a time and suggests Story Bank lines from your answers. Only lines
+        you click "Add" on are saved.
       </p>
 
-      {iv.turns.length === 0 && !busy && <button onClick={() => ask([])}>Interview shuru karo</button>}
+      {iv.turns.length === 0 && !busy && <button onClick={() => ask([])}>Start interview</button>}
 
       <div className="chat">
         {iv.turns.map((t, ti) => (
           <div key={ti} className={`turn ${t.role}`}>
             {t.suggestions?.length ? (
               <div className="suggestions">
-                <span className="muted">💾 Story Bank mein jodein?</span>
+                <span className="muted">💾 Add to your Story Bank?</span>
                 {t.suggestions.map((s, si) => (
                   <div key={si} className={`suggestion ${s.status}`}>
                     <span>
@@ -124,13 +124,13 @@ export default function InterviewTab() {
                     </span>
                     {s.status === "pending" ? (
                       <span className="row">
-                        <button onClick={() => decide(ti, si, true)}>Jodo</button>
+                        <button onClick={() => decide(ti, si, true)}>Add</button>
                         <button className="secondary" onClick={() => decide(ti, si, false)}>
-                          Chhodo
+                          Skip
                         </button>
                       </span>
                     ) : (
-                      <span className="muted">{s.status === "added" ? "✓ Juda" : "Chhoda"}</span>
+                      <span className="muted">{s.status === "added" ? "✓ Added" : "Skipped"}</span>
                     )}
                   </div>
                 ))}
@@ -145,13 +145,13 @@ export default function InterviewTab() {
           </div>
         ))}
 
-        {busy && <p className="muted">🤖 soch raha hai...</p>}
+        {busy && <p className="muted">🤖 thinking...</p>}
         {iv.summary && <p className="preview">📋 {iv.summary}</p>}
         {error && (
           <p className="status error">
             ❌ {error}{" "}
             <button className="ghost" onClick={() => ask(iv.turns)}>
-              Dobara try
+              Try again
             </button>
           </p>
         )}
@@ -163,7 +163,7 @@ export default function InterviewTab() {
           <textarea
             rows={3}
             value={answer}
-            placeholder="Jawab likho... (Enter = bhejo, Shift+Enter = nayi line)"
+            placeholder="Type your answer... (Enter = send, Shift+Enter = new line)"
             disabled={busy}
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => {
@@ -175,10 +175,10 @@ export default function InterviewTab() {
           />
           <div className="row">
             <button onClick={() => send(answer)} disabled={busy || !answer.trim()}>
-              Bhejo
+              Send
             </button>
             <button className="secondary" onClick={() => send(STOP_MESSAGE)} disabled={busy}>
-              Interview khatam
+              Finish interview
             </button>
           </div>
         </>
@@ -186,7 +186,7 @@ export default function InterviewTab() {
 
       {iv.turns.length > 0 && (
         <button className="ghost" onClick={restart} disabled={busy}>
-          Naya interview
+          New interview
         </button>
       )}
     </section>

@@ -10,7 +10,7 @@ import SettingsTab from "./components/SettingsTab";
 type TabId = "info" | "interview" | "profile" | "comment" | "reply" | "settings";
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: "info", label: "Meri Info" },
+  { id: "info", label: "My Info" },
   { id: "interview", label: "Interview" },
   { id: "profile", label: "Profile" },
   { id: "comment", label: "Comment" },

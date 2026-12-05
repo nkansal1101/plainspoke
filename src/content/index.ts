@@ -124,17 +124,17 @@ button.addEventListener("click", async () => {
   try {
     const res: BgResponse = await chrome.runtime.sendMessage({ type: "profile-open", url });
     if (!res?.ok) {
-      showTip(`❌ ${res?.error ?? "Extension se jawab nahi aaya"}`);
+      showTip(`❌ ${res?.error ?? "The extension did not respond"}`);
       return;
     }
     if (res.text !== "opened") return; // panel band kiya, padhna nahi
 
     const text = await readProfileText();
-    const error = text.length < 200 ? "Profile ka text nahi mila. Page poora load hone do, phir dobara 💡 dabao." : "";
+    const error = text.length < 200 ? "Couldn't read the profile text. Let the page finish loading, then click 💡 again." : "";
     await chrome.runtime.sendMessage({ type: "profile-capture", url, text: error ? "" : text, error });
   } catch {
     // Extension reload hua ho to purani script ka connection toot jaata hai
-    showTip("Extension update hua hai. Ye page refresh karo (Cmd+R), phir 💡 dabao.", 6000);
+    showTip("The extension was updated. Refresh this page (Cmd/Ctrl+R), then click 💡.", 6000);
   } finally {
     button.disabled = false;
   }

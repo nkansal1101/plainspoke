@@ -26,7 +26,7 @@ export interface CommentResult {
 
 export async function draftComments(post: CommentCapture, bank: StoryBank): Promise<CommentResult> {
   const { byId, text: bankText } = numberBank(bank);
-  if (!byId.size) throw new Error("Story Bank khaali hai. Pehle Meri Info mein CV daalo.");
+  if (!byId.size) throw new Error("Your Story Bank is empty. Upload your CV in My Info first.");
 
   const raw = await ask([
     { role: "system", content: `${drafterPrompt}\n\n${COMMENT_DRAFTER_SKILL}` },

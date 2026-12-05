@@ -43,7 +43,7 @@ const ALWAYS: [RegExp, string][] = [
   [/(^|[.!?]\s+|\n\s*)\w+\.\s+\w+\.\s+\w+\.(\s|$)/, '"Short. Punchy. Done." staccato'],
   [/\b(why|how)\? because\b/i, '"Why? Because..." Q&A'],
   [/\b(let me be honest|i'?ll be (honest|real)|honestly\?|real talk|unpopular opinion:|i'?ll say the quiet part)/i, "sincerity announcement"],
-  [/\b(i might be wrong,? but|perhaps|it seems)\b/i, "bina maange hedge"],
+  [/\b(i might be wrong,? but|perhaps|it seems)\b/i, "unprompted hedge"],
 ];
 
 // Shuru mein ye ho to bas hata do (khaali tareef)
@@ -65,13 +65,13 @@ export function humanize(input: string, kind: DraftKind = "comment"): HumanizeRe
   };
 
   // ---- Auto-fix (matlab nahi badalta) ----
-  fix(/[“”]/g, '"', "curly quotes seedhe kiye");
-  fix(/[‘’]/g, "'", "curly apostrophe seedhe kiye");
-  fix(/\s*--\s*/g, ", ", '"--" ko comma kiya');
-  fix(/\s+–\s+/g, ", ", "en dash (–) ko comma kiya"); // 7–9 jaise range nahi chhede (wahan spaces nahi)
-  fix(EMPTY_OPENERS, "", "khaali shuruaat hatai");
-  fix(DEAD_CLOSERS, "", "bekaar aakhri sawaal hataya");
-  if (kind === "comment" || kind === "reply") fix(/(^|\s)#\w+/g, "", "hashtags hataye");
+  fix(/[“”]/g, '"', "straightened curly quotes");
+  fix(/[‘’]/g, "'", "straightened curly apostrophes");
+  fix(/\s*--\s*/g, ", ", 'replaced "--" with a comma');
+  fix(/\s+–\s+/g, ", ", "replaced en dash (–) with a comma"); // 7–9 jaise range nahi chhede (wahan spaces nahi)
+  fix(EMPTY_OPENERS, "", "removed empty opener");
+  fix(DEAD_CLOSERS, "", "removed filler closing question");
+  if (kind === "comment" || kind === "reply") fix(/(^|\s)#\w+/g, "", "removed hashtags");
 
   // Em dash: ~1 per 100 words (kam se kam 1, zyada se zyada 2). Pehle wale rakho, baaki comma.
   const words = text.split(/\s+/).filter(Boolean).length;
@@ -79,7 +79,7 @@ export function humanize(input: string, kind: DraftKind = "comment"): HumanizeRe
   let seen = 0;
   const dashFixed = text.replace(/\s*—\s*/g, (m) => (++seen <= cap ? m : ", "));
   if (dashFixed !== text) {
-    fixes.push(`em dash ${seen - cap} zyada the, comma kiye`);
+    fixes.push(`replaced ${seen - cap} extra em dashes with commas`);
     text = dashFixed;
   }
 
@@ -93,11 +93,11 @@ export function humanize(input: string, kind: DraftKind = "comment"): HumanizeRe
   text.split(/\n\s*\n/).forEach((para, i) => {
     const hits = VOCAB.flatMap((re) => para.match(re) ?? []);
     if (hits.length >= 3) {
-      issues.push(`Paragraph ${i + 1} mein AI shabd zyada: ${hits.map((h) => h.toLowerCase()).join(", ")}`);
+      issues.push(`Paragraph ${i + 1} has too many AI words: ${hits.map((h) => h.toLowerCase()).join(", ")}`);
     }
   });
 
-  if (!text) issues.push("Saaf karne ke baad kuch nahi bacha");
+  if (!text) issues.push("Nothing left after cleanup");
 
   return { text, issues, fixes, needsRewrite: issues.length > 0 };
 }

@@ -17,17 +17,17 @@ function ReplyCard({ r, comment, cap }: { r: ReplyDraft; comment?: ThreadComment
 
   async function copy() {
     await navigator.clipboard.writeText(r.text);
-    setStatus({ ok: true, text: "✓ Copy ho gaya" });
+    setStatus({ ok: true, text: "✓ Copied" });
   }
 
   async function use() {
-    if (cap.tabId === undefined) return setStatus({ ok: false, text: "LinkedIn tab nahi mila. Copy karke paste karo." });
+    if (cap.tabId === undefined) return setStatus({ ok: false, text: "LinkedIn tab not found. Copy and paste it instead." });
     const msg: ReplyInsert = { type: "reply-insert", commentId: r.commentId, text: r.text };
     try {
       const res: BgResponse = await chrome.tabs.sendMessage(cap.tabId, msg);
       setStatus(res.ok ? { ok: true, text: `✓ ${res.text}` } : { ok: false, text: res.error });
     } catch {
-      setStatus({ ok: false, text: "LinkedIn tab se jawab nahi aaya (tab band/refresh hua?). Copy karke paste karo." });
+      setStatus({ ok: false, text: "The LinkedIn tab didn't respond (closed or refreshed?). Copy and paste it instead." });
     }
   }
 
@@ -43,7 +43,7 @@ function ReplyCard({ r, comment, cap }: { r: ReplyDraft; comment?: ThreadComment
       </p>
       <p className="draft-text">{r.text}</p>
       <div className="row draft-actions">
-        <button onClick={use}>Reply box mein daalo</button>
+        <button onClick={use}>Insert into reply box</button>
         <button className="ghost" onClick={copy}>
           Copy
         </button>
@@ -56,7 +56,7 @@ function ReplyCard({ r, comment, cap }: { r: ReplyDraft; comment?: ThreadComment
           ⚠️ {w}
         </p>
       ))}
-      {r.need && <p className="muted">💬 Aur behtar banane ke liye: {r.need}</p>}
+      {r.need && <p className="muted">💬 To make it stronger: {r.need}</p>}
       {r.sources.length > 0 && (
         <details className="sources">
           <summary className="muted">Source ({r.sources.length})</summary>
@@ -118,8 +118,8 @@ export default function ReplyTab() {
       <section className="tab">
         <h2>Reply</h2>
         <p className="muted">
-          Apni post ke kisi comment par (ya jis thread mein tumhara comment hai) ↩️ dabao. Apni post par "↩️ Sab
-          comments" se saare khule comments ek saath aate hain.
+          Click ↩️ on a comment on your post (or in a thread you've commented in). On your own post, "↩️ Reply
+          all" loads every open comment at once.
         </p>
       </section>
     );
@@ -144,15 +144,15 @@ export default function ReplyTab() {
             <strong>{target.author}:</strong> {target.text}
           </p>
         ) : (
-          <p className="muted">{cap.comments.length} comments padhe (sirf jo page par khule the)</p>
+          <p className="muted">{cap.comments.length} comments read (only the ones open on the page)</p>
         )}
       </div>
       <div className="row">
         <button onClick={run} disabled={busy}>
-          {busy ? "AI soch raha hai... (15-40 sec)" : result ? "Dobara banao" : "Reply banao"}
+          {busy ? "AI is thinking... (15-40 sec)" : result ? "Regenerate" : "Draft replies"}
         </button>
         <button className="ghost" onClick={clear} disabled={busy}>
-          Saaf karo
+          Clear
         </button>
       </div>
       {error && <p className="status error">❌ {error}</p>}
@@ -161,7 +161,7 @@ export default function ReplyTab() {
         <>
           {result.dropped.length > 0 && (
             <details className="card">
-              <summary className="muted">{result.dropped.length} comment chhode (jawab layak nahi)</summary>
+              <summary className="muted">{result.dropped.length} comments skipped (nothing to reply to)</summary>
               <ul className="plain">
                 {result.dropped.map((d) => (
                   <li key={d.commentId}>
@@ -171,9 +171,9 @@ export default function ReplyTab() {
               </ul>
             </details>
           )}
-          {result.replies.length === 0 && <p className="status info">Kisi comment ka jawab banta nahi laga.</p>}
+          {result.replies.length === 0 && <p className="status info">No comment needed a reply.</p>}
           {result.replies.length > 0 && (
-            <p className="muted">Pehle comment par reaction do, phir reply. Ek-ek karke Post dabao.</p>
+            <p className="muted">React to the comment first, then reply. Post them one at a time.</p>
           )}
           {result.replies.map((r, i) => (
             <ReplyCard key={i} r={r} comment={byId.get(r.commentId)} cap={cap} />

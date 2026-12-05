@@ -9,8 +9,8 @@ GlobalWorkerOptions.workerSrc = workerUrl;
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
 
 export async function pdfToText(file: File): Promise<string> {
-  if (file.type !== "application/pdf") throw new Error("Sirf PDF file chuno");
-  if (file.size > MAX_SIZE) throw new Error("File 5 MB se badi hai");
+  if (file.type !== "application/pdf") throw new Error("Please choose a PDF file");
+  if (file.size > MAX_SIZE) throw new Error("The file is larger than 5 MB");
 
   const pdf = await getDocument({ data: await file.arrayBuffer() }).promise;
 
@@ -27,7 +27,7 @@ export async function pdfToText(file: File): Promise<string> {
 
   if (text.trim().length < 100) {
     throw new Error(
-      "Is PDF mein text nahi mila, ye shayad scan ki hui photo hai. Word/Google Docs se 'Save as PDF' karke do.",
+      "No text found in this PDF; it may be a scanned image. Export it with 'Save as PDF' from Word or Google Docs.",
     );
   }
 

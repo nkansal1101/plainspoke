@@ -158,7 +158,7 @@ function addSparkle(post: HTMLElement, why: string, score?: number) {
     </style>
     <button>✨${scoreText}</button>`;
   const btn = shadow.querySelector("button")!;
-  btn.title = `${score === undefined ? "" : `Story Bank score: ${score.toFixed(2)}\n`}AI: ${why}\n\nClick: comment draft banao`;
+  btn.title = `${score === undefined ? "" : `Story Bank score: ${score.toFixed(2)}\n`}AI: ${why}\n\nClick to draft a comment`;
   btn.addEventListener("click", async (e) => {
     e.stopPropagation();
     try {
@@ -169,9 +169,9 @@ function addSparkle(post: HTMLElement, why: string, score?: number) {
         author: postAuthor(post),
         text: postText(post),
       });
-      if (!res?.ok) btn.title = `❌ ${res?.error ?? "Extension se jawab nahi aaya"}`;
+      if (!res?.ok) btn.title = `❌ ${res?.error ?? "The extension did not respond"}`;
     } catch {
-      btn.textContent = "↻ page refresh karo";
+      btn.textContent = "↻ refresh the page";
     }
   });
   if (getComputedStyle(post).position === "static") post.style.position = "relative";
@@ -225,7 +225,7 @@ async function work() {
     try {
       const res: MatchResponse = await Promise.race([
         chrome.runtime.sendMessage({ type: "match", text, top: 3, sections: RELEVANCE_SECTIONS }),
-        new Promise<MatchResponse>((r) => setTimeout(() => r({ ok: false, error: "20 sec mein jawab nahi" }), 20_000)),
+        new Promise<MatchResponse>((r) => setTimeout(() => r({ ok: false, error: "No response in 20 sec" }), 20_000)),
       ]);
       // Ek line ka milna sanyog ho sakta hai; top 3 ka average dekho
       const top = res.ok ? res.matches : [];
@@ -303,23 +303,23 @@ function commentButton(post: HTMLElement): HTMLElement | null {
 
 async function insertComment(req: CommentInsert): Promise<BgResponse> {
   const post = byId.get(req.postId)?.deref();
-  if (!post?.isConnected) return { ok: false, error: "Post ab page par nahi mili (page refresh/scroll hua?). Copy karke khud paste karo." };
+  if (!post?.isConnected) return { ok: false, error: "The post is no longer on the page (refreshed or scrolled away?). Copy and paste it instead." };
   post.scrollIntoView({ block: "center" });
   let editor = post.querySelector<HTMLElement>(EDITOR);
   if (!editor) {
     const btn = commentButton(post);
-    if (!btn) return { ok: false, error: "Comment button nahi mila. Copy karke khud paste karo." };
+    if (!btn) return { ok: false, error: "Comment button not found. Copy and paste it instead." };
     btn.click();
     for (let i = 0; i < 25 && !editor; i++) {
       await sleep(200);
       editor = post.querySelector<HTMLElement>(EDITOR);
     }
   }
-  if (!editor) return { ok: false, error: "Comment box nahi khula. Copy karke khud paste karo." };
+  if (!editor) return { ok: false, error: "The comment box didn't open. Copy and paste it instead." };
   editor.focus();
   document.execCommand("selectAll"); // box mein pehle se kuch ho to badal do
   document.execCommand("insertText", false, req.text);
-  return { ok: true, text: "Comment box mein daal diya. Padh ke khud Post dabao." };
+  return { ok: true, text: "Added to the comment box. Read it, then press Post yourself." };
 }
 
 chrome.runtime.onMessage.addListener((req: CommentInsert, _sender, sendResponse) => {

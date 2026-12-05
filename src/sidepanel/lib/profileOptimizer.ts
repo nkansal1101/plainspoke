@@ -31,7 +31,7 @@ const loose = (t: string) => t.toLowerCase().replace(/[^a-z0-9%$]+/g, " ").trim(
 
 export async function optimizeProfile(capture: ProfileCapture, bank: StoryBank): Promise<ProfileResult> {
   const { byId, text: bankText } = numberBank(bank);
-  if (!byId.size) throw new Error("Story Bank khaali hai. Pehle Meri Info mein CV daalo.");
+  if (!byId.size) throw new Error("Your Story Bank is empty. Upload your CV in My Info first.");
 
   const raw = await ask([
     { role: "system", content: `${optimizerPrompt}\n\n${PROFILE_OPTIMIZER_SKILL}` },
@@ -69,7 +69,7 @@ export async function optimizeProfile(capture: ProfileCapture, bank: StoryBank):
     all.map((r, i): [Raw, Draft] => {
       const { text, warnings } = polished[i];
       if (r.kind === "headline" && text.length > HEADLINE_MAX) {
-        warnings.push(`${text.length} characters, LinkedIn limit ${HEADLINE_MAX} hai`);
+        warnings.push(`${text.length} characters, LinkedIn's limit is ${HEADLINE_MAX}`);
       }
       return [r, { text, sources: r.used.map((id) => byId.get(id)!), warnings, need: r.need }];
     }),

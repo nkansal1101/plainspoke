@@ -24,7 +24,7 @@ const SECTION_LABEL: Record<string, string> = {
 
 function ago(ms: number) {
   const min = Math.round((Date.now() - ms) / 60000);
-  return min < 1 ? "abhi" : min < 60 ? `${min} min pehle` : `${Math.round(min / 60)} ghante pehle`;
+  return min < 1 ? "just now" : min < 60 ? `${min} min ago` : `${Math.round(min / 60)} h ago`;
 }
 
 // Ek draft: text, Copy, Source lines, chetavaniyaan
@@ -40,7 +40,7 @@ function DraftCard({ draft, showCount }: { draft: Draft; showCount?: boolean }) 
       <p className="draft-text">{draft.text}</p>
       <div className="row draft-actions">
         <button className="ghost" onClick={copy}>
-          {copied ? "✓ Copy ho gaya" : "Copy"}
+          {copied ? "✓ Copied" : "Copy"}
         </button>
         {showCount && <span className="muted">{draft.text.length}/220</span>}
       </div>
@@ -49,7 +49,7 @@ function DraftCard({ draft, showCount }: { draft: Draft; showCount?: boolean }) 
           ⚠️ {w}
         </p>
       ))}
-      {draft.need && <p className="muted">💬 Aur behtar banane ke liye: {draft.need}</p>}
+      {draft.need && <p className="muted">💬 To make it stronger: {draft.need}</p>}
       {draft.sources.length > 0 && (
         <details className="sources">
           <summary className="muted">Source ({draft.sources.length})</summary>
@@ -112,7 +112,7 @@ export default function ProfileTab() {
       <section className="tab">
         <h2>Profile</h2>
         <p className="muted">
-          LinkedIn par apni profile kholo aur neeche-right 💡 dabao. Profile yahan aa jayegi.
+          Open your LinkedIn profile and click the 💡 button at the bottom right. Your profile will show up here.
         </p>
       </section>
     );
@@ -126,7 +126,7 @@ export default function ProfileTab() {
         {capture.error ? (
           <p className="status error">❌ {capture.error}</p>
         ) : (
-          <p className="status info">Profile padh raha hoon... (page neeche tak scroll hoga, 2-4 sec)</p>
+          <p className="status info">Reading the profile... (the page scrolls to the bottom, 2-4 sec)</p>
         )}
       </section>
     );
@@ -138,14 +138,14 @@ export default function ProfileTab() {
     <section className="tab">
       <h2>Profile</h2>
       <p className="muted">
-        Padhi: {capture.url.replace(/^https?:\/\/(www\.)?/, "")} · {ago(capture.at)}
+        Read: {capture.url.replace(/^https?:\/\/(www\.)?/, "")} · {ago(capture.at)}
       </p>
       <div className="row">
         <button onClick={run} disabled={busy}>
-          {busy ? "AI soch raha hai... (20-40 sec)" : result ? "Dobara banao" : "Suggestions banao"}
+          {busy ? "AI is thinking... (20-40 sec)" : result ? "Regenerate" : "Get suggestions"}
         </button>
         <button className="ghost" onClick={clear} disabled={busy}>
-          Saaf karo
+          Clear
         </button>
       </div>
       {error && <p className="status error">❌ {error}</p>}
@@ -162,13 +162,13 @@ export default function ProfileTab() {
                   </li>
                 ))}
               </ul>
-              <p className="muted">Photo, banner aur Featured extension nahi dekh sakta, unhe khud check karo.</p>
+              <p className="muted">The extension can't see your photo, banner or Featured section, so check those yourself.</p>
             </div>
           )}
 
           {result.priority.length > 0 && (
             <div className="card">
-              <h3>Sabse pehle ye karo</h3>
+              <h3>Do these first</h3>
               <ol>
                 {result.priority.map((p) => (
                   <li key={p}>{p}</li>
@@ -179,7 +179,7 @@ export default function ProfileTab() {
 
           {result.headlines.length > 0 && (
             <div className="card">
-              <h3>Headline (koi ek chuno)</h3>
+              <h3>Headline (pick one)</h3>
               {result.headlines.map((d, i) => (
                 <DraftCard key={i} draft={d} showCount />
               ))}
@@ -189,7 +189,7 @@ export default function ProfileTab() {
           {result.about && (
             <div className="card">
               <h3>About</h3>
-              <p className="muted">Pehli ~270 characters "see more" se pehle dikhti hain.</p>
+              <p className="muted">The first ~270 characters show before "see more".</p>
               <DraftCard draft={result.about} />
             </div>
           )}
@@ -199,7 +199,7 @@ export default function ProfileTab() {
               <h3>Experience bullets</h3>
               {result.experience.map((e, i) => (
                 <div key={i}>
-                  {e.before && <p className="before">Pehle: {e.before}</p>}
+                  {e.before && <p className="before">Before: {e.before}</p>}
                   <DraftCard draft={e.after} />
                 </div>
               ))}
@@ -209,8 +209,8 @@ export default function ProfileTab() {
           {(result.skills.pin.length > 0 || result.skills.add.length > 0) && (
             <div className="card">
               <h3>Skills</h3>
-              {result.skills.pin.length > 0 && <p>📌 Top par pin karo: {result.skills.pin.join(", ")}</p>}
-              {result.skills.add.length > 0 && <p>➕ Jodo: {result.skills.add.join(", ")}</p>}
+              {result.skills.pin.length > 0 && <p>📌 Pin to the top: {result.skills.pin.join(", ")}</p>}
+              {result.skills.add.length > 0 && <p>➕ Add: {result.skills.add.join(", ")}</p>}
             </div>
           )}
 

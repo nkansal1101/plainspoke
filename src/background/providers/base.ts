@@ -20,8 +20,8 @@ export abstract class BaseProvider {
 
   // Call se pehle check. null = sab theek, warna error ka message.
   validate(): string | null {
-    if (!this.config.apiKey) return `${this.label} ki API key daalo`;
-    if (!this.config.model) return `${this.label} ka model naam daalo`;
+    if (!this.config.apiKey) return `Enter your ${this.label} API key`;
+    if (!this.config.model) return `Enter a ${this.label} model name`;
     return null;
   }
 
@@ -43,11 +43,11 @@ export abstract class BaseProvider {
     try {
       data = JSON.parse(raw);
     } catch {
-      throw new Error("Jawab JSON format mein nahi aaya");
+      throw new Error("The response was not JSON");
     }
 
     const text = data?.choices?.[0]?.message?.content;
-    if (typeof text !== "string" || !text.trim()) throw new Error("Model ne khaali jawab diya");
+    if (typeof text !== "string" || !text.trim()) throw new Error("The model returned an empty reply");
     return text.trim();
   }
 }
