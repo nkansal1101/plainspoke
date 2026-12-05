@@ -20,6 +20,7 @@ Removing the extension deletes all of it.
 |---|---|---|
 | **The AI provider you choose** (OpenAI, Google Gemini, Hostinger, Portkey or your LiteLLM server) | Only when a feature runs: CV import, interview, profile suggestions, ✨ relevance check, comment and reply drafts | The text needed for that task: your Story Bank and CV text, and the LinkedIn profile, post or comments you are drafting for. Your API key goes only to that provider. |
 | **Hugging Face** | Once, the first time ✨ runs | A download request for the open matching model. None of your data is sent. |
+| **GitHub** | At most once a day, when you open the panel | A request for the latest Plainspoke version number, to show an update notice. None of your data is sent. |
 
 The AI provider's own privacy policy applies to what you send it.
 

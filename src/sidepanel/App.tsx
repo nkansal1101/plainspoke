@@ -5,6 +5,7 @@ import InterviewTab from "./components/InterviewTab";
 import MeriInfoTab from "./components/MeriInfoTab";
 import ReplyTab from "./components/ReplyTab";
 import Onboarding from "./components/Onboarding";
+import UpdateBanner from "./components/UpdateBanner";
 import ProfileTab from "./components/ProfileTab";
 import SettingsTab from "./components/SettingsTab";
 
@@ -63,6 +64,7 @@ export default function App() {
       <h1>
         Plainspoke <span className="muted subtitle">AI assistant for LinkedIn</span>
       </h1>
+      <UpdateBanner />
       <Onboarding onGo={choose} />
       <nav className="tabs">
         {TABS.map((t) => (
