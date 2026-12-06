@@ -62,7 +62,7 @@ Then load `dist/` with **Load unpacked**.
 ## Credits
 
 The writing logic uses the skill files from
-[linkedin-skills](https://github.com/sergebulaev/linkedin-skills) by Sergey Bulaev (MIT License),
+the open [linkedin-skills](https://github.com/sergebulaev/linkedin-skills) project (MIT License),
 included unchanged in `src/prompts/skills/` with their [license](src/prompts/skills/LICENSE).
 Local matching uses [EmbeddingGemma](https://huggingface.co/onnx-community/embeddinggemma-300m-ONNX)
 via [Transformers.js](https://github.com/huggingface/transformers.js).
