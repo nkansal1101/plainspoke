@@ -216,7 +216,7 @@ export default function SettingsTab() {
 
       {active !== saved.active && !status && (
         <p className="muted hint">
-          {info.label} is not in use. <strong>Save</strong> only stores its keys; <strong>Test</strong> checks
+          {info.label} is not in use. <strong>Save</strong> only stores its keys. <strong>Test</strong> checks
           them and switches to {info.label} if they work.
         </p>
       )}
