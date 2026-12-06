@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Plainspoke: AI Assistant for LinkedIn",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0cRLkk7raww4fMj2PZxrqjsuv/Kngh6oCMp6IazDWtmdBBSrlX7JlcwugAvIuDLAB64Tpc/h6D1XdwF0Igh5H5MFmQvNmUlOCg5ehhO7TPAYQmzPT1viIpXL5w6b2w8NaaSlMBj62kyaRxj9BGfLENftCp+Zp20mozFLW4BjO492yRcCdLdyk9f4O4Yu+DlxgvItt5JvxUKq2ahpwVDnIuPqsZxDyFYCX0oNW3qw212YLK8KVn2Kx9DtVqFgNYogPKeUDwxzFctvYmyFq6tFxkmpA5Dyt72kPBi6VZU0NuLR3P7fnB5enxa1IIZUUHw0QOKbv4x1AtvqBkQ+FKH6sQIDAQAB",
   "description": "Honest LinkedIn drafts that sound like you: profile edits, comments and replies from your own Story Bank. Never posts for you.",
   "action": {
