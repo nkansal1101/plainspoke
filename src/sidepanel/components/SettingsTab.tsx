@@ -1,6 +1,7 @@
-// Settings tab: provider, key, model, Save aur Test
+// Settings tab: provider, key, model, Save aur Test.
+// Har provider ki settings alag save rehti hain; kaam sirf "in use" (saved active) wale se hota hai.
 import { useEffect, useState } from "react";
-import { getSettings, saveSettings } from "../../shared/storage";
+import { getSettings, providerReady, saveSettings } from "../../shared/storage";
 import { PROVIDERS } from "../../shared/types";
 import type { BgResponse, ProviderConfig, ProviderId, Settings } from "../../shared/types";
 
@@ -16,21 +17,26 @@ const MODEL_HINT: Record<ProviderId, string> = {
 };
 
 export default function SettingsTab() {
-  const [settings, setSettings] = useState<Settings | null>(null);
+  const [settings, setSettings] = useState<Settings | null>(null); // form (abhi edit ho raha)
+  const [saved, setSaved] = useState<Settings | null>(null); // storage mein jo hai (yahi use hota hai)
   const [showKey, setShowKey] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status>(null);
 
   // Screen khulte hi ek baar: saved settings laao
   useEffect(() => {
-    getSettings().then(setSettings);
+    getSettings().then((s) => {
+      setSettings(s);
+      setSaved(s);
+    });
   }, []);
 
-  if (!settings) return <p className="muted">Loading...</p>;
+  if (!settings || !saved) return <p className="muted">Loading...</p>;
 
   const active = settings.active;
   const info = PROVIDERS.find((p) => p.id === active)!;
   const config = settings.providers[active];
+  const inUse = PROVIDERS.find((p) => p.id === saved.active)!;
 
   // Sirf active provider ki config badlo, baaki waise hi rahein
   function updateConfig(patch: Partial<ProviderConfig>) {
@@ -70,6 +76,7 @@ export default function SettingsTab() {
     }
 
     await saveSettings(settings);
+    setSaved(settings);
     return true;
   }
 
@@ -97,16 +104,36 @@ export default function SettingsTab() {
     <section className="tab">
       <h2>AI Settings</h2>
 
+      {providerReady(saved, saved.active) ? (
+        <p className="in-use">
+          ✅ In use: <strong>{inUse.label}</strong> · model <code>{saved.providers[saved.active].model}</code>
+        </p>
+      ) : (
+        <p className="status error">⚠️ No AI provider is set up yet. Fill one in below and press Save.</p>
+      )}
+
       <label>
         Provider
         <select value={active} onChange={(e) => changeProvider(e.target.value as ProviderId)}>
           {PROVIDERS.map((p) => (
             <option key={p.id} value={p.id}>
               {p.label}
+              {p.id === saved.active && providerReady(saved, p.id)
+                ? "  ✅ in use"
+                : providerReady(saved, p.id)
+                  ? "  💾 saved"
+                  : "  (not set up)"}
             </option>
           ))}
         </select>
       </label>
+
+      {active !== saved.active && (
+        <p className="muted hint">
+          Not in use. Press <strong>Save</strong> (or <strong>Test</strong>) to switch to {info.label}. Your{" "}
+          {inUse.label} settings stay saved.
+        </p>
+      )}
 
       {info.needsUrl && (
         <label>

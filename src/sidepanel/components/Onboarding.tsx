@@ -1,8 +1,8 @@
 // Pehli baar ka guide: 3 kadam (AI provider, CV, LinkedIn par use). Kadam apne aap ✅ hote hain
 // (storage badalte hi). "Got it" dabane par hamesha ke liye chhup jaata hai.
 import { useEffect, useState } from "react";
-import { getSettings, getStoryBank } from "../../shared/storage";
-import { PROVIDERS, SECTIONS } from "../../shared/types";
+import { getSettings, getStoryBank, providerReady } from "../../shared/storage";
+import { SECTIONS } from "../../shared/types";
 
 type Go = (tab: "info" | "settings") => void;
 
@@ -12,11 +12,9 @@ async function readState() {
     getStoryBank(),
     chrome.storage.local.get("onboardingDone"),
   ]);
-  const cfg = settings.providers[settings.active];
-  const needsUrl = PROVIDERS.find((p) => p.id === settings.active)?.needsUrl;
   return {
     done: onboardingDone === true,
-    provider: Boolean(cfg.model && (needsUrl ? cfg.url : cfg.apiKey)),
+    provider: providerReady(settings, settings.active),
     cv: SECTIONS.some((s) => bank.sections[s.id].length > 0),
   };
 }

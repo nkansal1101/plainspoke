@@ -1,8 +1,8 @@
 // chrome.storage.local ke upar do chhote functions.
 // Data sirf is laptop ke Chrome profile mein rehta hai.
 
-import { SECTIONS } from "./types";
-import type { Interview, SectionId, Settings, StoryBank, StoryItem } from "./types";
+import { PROVIDERS, SECTIONS } from "./types";
+import type { Interview, ProviderId, SectionId, Settings, StoryBank, StoryItem } from "./types";
 
 function defaultSettings(): Settings {
   const empty = { apiKey: "", model: "", url: "" };
@@ -71,4 +71,11 @@ export async function saveInterview(iv: Interview): Promise<void> {
 // Naya interview shuru (Story Bank par koi asar nahi)
 export async function resetInterview(): Promise<void> {
   await chrome.storage.local.remove("interview");
+}
+
+// Is provider ki zaroori cheezein bhari hain? (key + model; LiteLLM mein key ki jagah URL)
+export function providerReady(settings: Settings, id: ProviderId): boolean {
+  const cfg = settings.providers[id];
+  const needsUrl = PROVIDERS.find((p) => p.id === id)?.needsUrl;
+  return Boolean(cfg.model && (needsUrl ? cfg.url : cfg.apiKey));
 }
