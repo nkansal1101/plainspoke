@@ -216,7 +216,15 @@ export default function SettingsTab() {
 
       {active !== saved.active && !status && (
         <p className="muted hint">
-          {info.label} is not in use. To switch to {info.label}, press <strong>Test</strong>.
+          {providerReady(saved, active) ? (
+            <>
+              {info.label} is not in use. To switch to {info.label}, press <strong>Test</strong>.
+            </>
+          ) : (
+            <>
+              To use {info.label}, save its API key and model, then press <strong>Test</strong>.
+            </>
+          )}
         </p>
       )}
     </section>
