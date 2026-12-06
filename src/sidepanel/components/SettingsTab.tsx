@@ -118,11 +118,6 @@ export default function SettingsTab() {
           {PROVIDERS.map((p) => (
             <option key={p.id} value={p.id}>
               {p.label}
-              {p.id === saved.active && providerReady(saved, p.id)
-                ? "  ✅ in use"
-                : providerReady(saved, p.id)
-                  ? "  💾 saved"
-                  : "  (not set up)"}
             </option>
           ))}
         </select>
