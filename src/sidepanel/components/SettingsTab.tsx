@@ -218,7 +218,7 @@ export default function SettingsTab() {
         <p className="muted hint">
           {providerReady(saved, active) ? (
             <>
-              {info.label} is not in use. To switch to {info.label}, press <strong>Test</strong>.
+              To switch to {info.label}, press <strong>Test</strong>.
             </>
           ) : (
             <>
