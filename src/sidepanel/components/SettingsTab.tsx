@@ -89,7 +89,7 @@ export default function SettingsTab() {
   // Chune hue provider ki saved key/model/URL mita do. Kaunsa "in use" hai, wo nahi badalta.
   async function onRemove() {
     if (!saved || !settings) return;
-    if (!confirm(`Delete the saved ${info.label} key and model from this browser?`)) return;
+    if (!confirm(`Disconnect ${info.label}? Its saved key and model will be deleted from this browser.`)) return;
     const empty = { apiKey: "", model: "", url: "" };
     const oldUrl = saved.providers[active].url;
     const next: Settings = { ...saved, providers: { ...saved.providers, [active]: empty } };
@@ -105,7 +105,7 @@ export default function SettingsTab() {
         // URL galat tha to permission thi hi nahi
       }
     }
-    setStatus({ kind: "ok", text: `🗑️ ${info.label} removed` });
+    setStatus({ kind: "ok", text: `${info.label} disconnected` });
   }
 
   async function onTest() {
@@ -204,7 +204,7 @@ export default function SettingsTab() {
         </button>
         {hasSaved && (
           <button onClick={onRemove} disabled={busy} className="ghost danger">
-            Remove
+            Disconnect
           </button>
         )}
       </div>
