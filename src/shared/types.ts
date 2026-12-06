@@ -76,7 +76,7 @@ export interface ChatMessage {
 
 export type BgRequest =
   | { type: "chat"; messages: ChatMessage[] } // AI se jawab likhwao
-  | { type: "test" } // active provider check karo
+  | { type: "test"; provider?: ProviderId } // provider (na do to active) ki keys check karo
   | { type: "embed"; kind: EmbedKind; texts: string[] } // fingerprint banao (jawab: EmbedResponse)
   | { type: "match"; text: string; top?: number; sections?: SectionId[] } // Story Bank ki milti lines (jawab: MatchResponse); sections = sirf in sections mein dhundho
   | { type: "profile-open"; url: string } // 💡 dabaya: panel kholo/band karo (jawab text: "opened" | "closed")

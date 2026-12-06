@@ -179,7 +179,9 @@ chrome.runtime.onStartup.addListener(() => syncVectors());
 
 async function chat(req: Extract<BgRequest, { type: "chat" | "test" }>): Promise<BgResponse> {
   try {
-    const provider = createProvider(await getSettings());
+    const settings = await getSettings();
+    // Test kisi aur provider ka ho sakta hai (Settings mein switch karne se pehle check)
+    const provider = createProvider(req.type === "test" && req.provider ? { ...settings, active: req.provider } : settings);
     const messages: ChatMessage[] =
       req.type === "test" ? [{ role: "user", content: "Reply with just: OK" }] : req.messages;
     const text = await provider.chat(messages);

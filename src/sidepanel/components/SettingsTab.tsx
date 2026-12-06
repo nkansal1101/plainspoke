@@ -56,9 +56,10 @@ export default function SettingsTab() {
     setStatus(null);
   }
 
-  // true = save ho gaya
-  async function save(): Promise<boolean> {
-    if (!settings) return false;
+  // Keys save karo. switchTo = true tabhi jab Test pass ho: tab yahi provider "in use" banega.
+  // Save button sirf keys rakhta hai, in-use provider nahi badalta.
+  async function save(switchTo = false): Promise<boolean> {
+    if (!settings || !saved) return false;
 
     // LiteLLM: us server ke liye Chrome se permission maango (pehle se hai to popup nahi aayega)
     if (info.needsUrl && config.url) {
@@ -77,13 +78,19 @@ export default function SettingsTab() {
       }
     }
 
-    await saveSettings(settings);
-    setSaved(settings);
+    const next: Settings = { ...settings, active: switchTo ? settings.active : saved.active };
+    await saveSettings(next);
+    setSaved(next);
     return true;
   }
 
   async function onSave() {
-    if (await save()) setStatus({ kind: "ok", text: "✅ Saved" });
+    if (!(await save())) return;
+    setStatus(
+      active === saved?.active
+        ? { kind: "ok", text: "✅ Saved" }
+        : { kind: "ok", text: `✅ ${info.label} keys saved. Press Test to check them and switch to ${info.label}.` },
+    );
   }
 
   // Chune hue provider ki saved key/model/URL mita do. Kaunsa "in use" hai, wo nahi badalta.
@@ -112,13 +119,15 @@ export default function SettingsTab() {
     setBusy(true);
     setStatus({ kind: "info", text: "Testing..." });
     try {
-      if (!(await save())) return;
-      const res: BgResponse = await chrome.runtime.sendMessage({ type: "test" });
-      setStatus(
-        res.ok
-          ? { kind: "ok", text: `✅ ${info.label} works: "${res.text.slice(0, 80)}"` }
-          : { kind: "error", text: `❌ ${res.error}` },
-      );
+      if (!(await save())) return; // pehle keys save
+      const res: BgResponse = await chrome.runtime.sendMessage({ type: "test", provider: active });
+      if (!res.ok) {
+        // Fail: switch nahi, jo in use tha wahi rahega
+        setStatus({ kind: "error", text: `❌ ${res.error}` });
+        return;
+      }
+      await save(true); // pass: ab yahi in use
+      setStatus({ kind: "ok", text: `✅ ${info.label} works and is now in use: "${res.text.slice(0, 80)}"` });
     } finally {
       setBusy(false);
     }
@@ -147,12 +156,6 @@ export default function SettingsTab() {
         </select>
       </label>
 
-      {active !== saved.active && (
-        <p className="muted hint">
-          Not in use. Press <strong>Save</strong> (or <strong>Test</strong>) to switch to {info.label}. Your{" "}
-          {inUse.label} settings stay saved.
-        </p>
-      )}
 
       {info.needsUrl && (
         <label>
@@ -210,6 +213,13 @@ export default function SettingsTab() {
       </div>
 
       {status && <p className={`status ${status.kind}`}>{status.text}</p>}
+
+      {active !== saved.active && !status && (
+        <p className="muted hint">
+          {info.label} is not in use. <strong>Save</strong> only stores its keys; <strong>Test</strong> checks
+          them and switches to {info.label} if they work.
+        </p>
+      )}
     </section>
   );
 }
