@@ -42,6 +42,11 @@ export default function App() {
     }
   }
 
+  // Chuna hua tab tabs ki patti mein dikhta rahe (patti left-right scroll hoti hai)
+  useEffect(() => {
+    document.querySelector(".tab-btn.active")?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }, [tab]);
+
   // LinkedIn par 💡/✨/↩️ dabe to background "panelTab" rakhta hai: us tab par jao, phir flag mita do.
   // (panel abhi khula ho ya pehle se khula ho, dono mein kaam kare)
   useEffect(() => {
