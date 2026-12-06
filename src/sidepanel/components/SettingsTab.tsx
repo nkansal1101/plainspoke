@@ -37,6 +37,8 @@ export default function SettingsTab() {
   const info = PROVIDERS.find((p) => p.id === active)!;
   const config = settings.providers[active];
   const inUse = PROVIDERS.find((p) => p.id === saved.active)!;
+  const savedCfg = saved.providers[active];
+  const hasSaved = Boolean(savedCfg.apiKey || savedCfg.model || savedCfg.url);
 
   // Sirf active provider ki config badlo, baaki waise hi rahein
   function updateConfig(patch: Partial<ProviderConfig>) {
@@ -82,6 +84,28 @@ export default function SettingsTab() {
 
   async function onSave() {
     if (await save()) setStatus({ kind: "ok", text: "✅ Saved" });
+  }
+
+  // Chune hue provider ki saved key/model/URL mita do. Kaunsa "in use" hai, wo nahi badalta.
+  async function onRemove() {
+    if (!saved || !settings) return;
+    if (!confirm(`Delete the saved ${info.label} key and model from this browser?`)) return;
+    const empty = { apiKey: "", model: "", url: "" };
+    const oldUrl = saved.providers[active].url;
+    const next: Settings = { ...saved, providers: { ...saved.providers, [active]: empty } };
+    await saveSettings(next);
+    setSaved(next);
+    setSettings({ ...settings, providers: { ...settings.providers, [active]: empty } });
+    // LiteLLM: us server ki Chrome permission bhi wapas lo
+    if (info.needsUrl && oldUrl) {
+      try {
+        const u = new URL(oldUrl);
+        await chrome.permissions.remove({ origins: [`${u.protocol}//${u.hostname}/*`] });
+      } catch {
+        // URL galat tha to permission thi hi nahi
+      }
+    }
+    setStatus({ kind: "ok", text: `🗑️ ${info.label} removed` });
   }
 
   async function onTest() {
@@ -178,6 +202,11 @@ export default function SettingsTab() {
         <button onClick={onTest} disabled={busy} className="secondary">
           {busy ? "Testing..." : "Test"}
         </button>
+        {hasSaved && (
+          <button onClick={onRemove} disabled={busy} className="ghost danger">
+            Remove
+          </button>
+        )}
       </div>
 
       {status && <p className={`status ${status.kind}`}>{status.text}</p>}
