@@ -5,7 +5,18 @@ import { getSettings, providerReady, saveSettings } from "../../shared/storage";
 import { PROVIDERS } from "../../shared/types";
 import type { BgResponse, ProviderConfig, ProviderId, Settings } from "../../shared/types";
 
-type Status = { kind: "ok" | "error" | "info"; text: string } | null;
+type Status = { kind: "ok" | "error" | "info"; text: string; detail?: string } | null;
+
+// Aam errors ko seedhi bhasha mein (poora error neeche chhote akshar mein rehta hai)
+function plainError(error: string): string {
+  if (/\b401\b|invalid api key|unauthorized|incorrect api key/i.test(error)) return "The API key is not valid.";
+  if (/\b403\b/.test(error)) return "This key is not allowed to use this model.";
+  if (/\b404\b|model.*not found|does not exist/i.test(error)) return "The model name was not found.";
+  if (/\b429\b|rate limit|quota/i.test(error)) return "Rate limit or quota reached. Try again later.";
+  if (/timeout|timed out|abort/i.test(error)) return "The provider did not respond in time.";
+  if (/failed to fetch|network/i.test(error)) return "Could not reach the provider (check the URL or your internet).";
+  return "The provider returned an error.";
+}
 
 // Model ke khaane mein halka sa hint
 const MODEL_HINT: Record<ProviderId, string> = {
@@ -123,7 +134,14 @@ export default function SettingsTab() {
       const res: BgResponse = await chrome.runtime.sendMessage({ type: "test", provider: active });
       if (!res.ok) {
         // Fail: switch nahi, jo in use tha wahi rahega
-        setStatus({ kind: "error", text: `❌ ${res.error}` });
+        const stillUsing = providerReady(saved!, saved!.active) ? inUse.label : "";
+        setStatus({
+          kind: "error",
+          text:
+            `❌ ${info.label} test failed: ${plainError(res.error)} ` +
+            (saved!.active === active ? "" : stillUsing ? `Not switched, ${stillUsing} is still in use.` : "Not switched."),
+          detail: res.error,
+        });
         return;
       }
       await save(true); // pass: ab yahi in use
@@ -213,6 +231,12 @@ export default function SettingsTab() {
       </div>
 
       {status && <p className={`status ${status.kind}`}>{status.text}</p>}
+      {status?.detail && (
+        <details className="sources">
+          <summary className="muted">Error details</summary>
+          <p className="muted small">{status.detail}</p>
+        </details>
+      )}
 
       {active !== saved.active && !status && (
         <p className="muted hint">
